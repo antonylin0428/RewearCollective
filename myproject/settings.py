@@ -129,7 +129,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 import os, dj_database_url
 
-ALLOWED_HOSTS = ["*"]  # for now
+ALLOWED_HOSTS = ['swe-project-b01-9d470f107a3e.herokuapp.com', 'localhost']
 
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
