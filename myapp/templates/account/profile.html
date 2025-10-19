@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Profile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fafafa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 3rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            margin-top: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-top: 0.5rem;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 0.25rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            margin-top: 1rem;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .update-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .logout-btn {
+            background-color: #f44336;
+            color: white;
+            width: 100%;
+        }
+
+        hr {
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>User Profile</h2>
+
+        <p><strong>Username:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Role:</strong>
+            {% if user.is_superuser %}
+                Admin
+            {% elif user.is_staff %}
+                Staff
+            {% else %}
+                Regular User
+            {% endif %}
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <label>Email:</label>
+            <input type="email" name="email" value="{{ user.email }}">
+
+            <label>First name:</label>
+            <input type="text" name="first_name" value="{{ user.first_name }}">
+
+            <label>Last name:</label>
+            <input type="text" name="last_name" value="{{ user.last_name }}">
+
+            <button type="submit" class="update-btn">Update</button>
+        </form>
+
+        <hr>
+
+        <form action="{% url 'account_logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">Sign Out</button>
+        </form>
+    </div>
+</body>
+</html>

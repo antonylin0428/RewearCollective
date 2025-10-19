@@ -22,3 +22,15 @@ urlpatterns = [
     path("accounts/", include("allauth.urls")),
     path('', include('myapp.urls')), 
 ]
+
+from myapp import views
+from django.shortcuts import redirect
+
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("accounts/profile/", views.profile_settings, name="account_profile"),
+    path("accounts/", include("allauth.urls")),
+    path("", include("myapp.urls")),
+    path('', lambda request: redirect('account_login')),
+]

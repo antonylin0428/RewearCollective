@@ -4,6 +4,10 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 
 from .models import UserProfile
+from .forms import UserProfileForm
+from allauth.account.forms import AddEmailForm
+
+
 
 
 def _require_role(request, required_role: str):
@@ -34,14 +38,14 @@ def dashboard(request):
     return render(request, "dashboard.html", context)
 
 
-@login_required
-def profile_view(request):
-    """
-    A basic profile page for the logged-in user.
-    Displays username, role, campus location, and bio.
-    """
-    profile = UserProfile.objects.get(user=request.user)
-    return render(request, "profile.html", {"profile": profile})
+# @login_required
+# def profile_view(request):
+#     """
+#     A basic profile page for the logged-in user.
+#     Displays username, role, campus location, and bio.
+#     """
+#     profile = UserProfile.objects.get(user=request.user)
+#     return render(request, "profile.html", {"profile": profile})
 
 
 @login_required
@@ -89,3 +93,32 @@ def admin_panel(request):
         "recent_profiles": recent_profiles,
     }
     return render(request, "admin_panel.html", ctx)
+
+def profile_settings(request):
+    email_form = AddEmailForm(request.POST or None)
+    profile_form = UserProfileForm(request.POST or None, instance=request.user)
+
+    if request.method == "POST":
+        email_valid = email_form.is_valid()
+        profile_valid = profile_form.is_valid()
+
+        if email_valid and profile_valid:
+            email_form.save(request)
+            profile_form.save()
+            return redirect("account_profile")
+
+    return render(request, "account/profile.html", {
+        "email_form": email_form,
+        "profile_form": profile_form,
+    })
+
+@login_required
+def profile_view(request):
+    user = request.user
+    if request.method == "POST":
+        user.email = request.POST.get("email")
+        user.first_name = request.POST.get("first_name")
+        user.last_name = request.POST.get("last_name")
+        user.save()
+        return redirect("account_profile")  # reload page
+    return render(request, "account/profile.html")
