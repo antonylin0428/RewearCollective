@@ -8,4 +8,8 @@ urlpatterns = [
     path("admin-panel/", views.admin_panel, name="admin_panel"),
     path('upload/', views.upload_file, name='upload_file'),
     path('files/', views.file_list, name='file_list'),
+    # Messaging
+    path("messages/", views.conversations_list, name="messages_conversations"),
+    path("messages/with/<int:user_id>/", views.thread_messages, name="messages_thread"),
+    path("messages/<int:conversation_id>/read/", views.mark_read, name="messages_mark_read"),
 ]

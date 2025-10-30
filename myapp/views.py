@@ -2,8 +2,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
+from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseForbidden
 
-from .models import UserProfile
+from .models import UserProfile, Conversation, Message
 from .forms import UserProfileForm
 from .forms import DocumentForm
 from .models import Document
@@ -174,3 +175,104 @@ def upload_file(request):
 def file_list(request):
     files = Document.objects.filter(user=request.user)
     return render(request, 'file_list.html', {'files': files})
+
+
+
+@login_required
+def conversations_list(request):
+    """
+    Return the current user's conversations with last message preview.
+    JSON response for easy front-end integration.
+    """
+    uid = request.user.id
+    convos = (
+        Conversation.objects
+        .filter(models.Q(user_a_id=uid) | models.Q(user_b_id=uid))
+        .order_by("-updated_at")
+    )
+    data = []
+    for c in convos:
+        other = c.user_b if c.user_a_id == uid else c.user_a
+        last_msg = c.messages.order_by("-created_at").first()
+        data.append({
+            "conversation_id": c.id,
+            "with_user": {"id": other.id, "username": other.username},
+            "last_message": {
+                "id": last_msg.id if last_msg else None,
+                "sender_id": last_msg.sender_id if last_msg else None,
+                "body": last_msg.body if last_msg else None,
+                "created_at": last_msg.created_at.isoformat() if last_msg else None,
+                "is_read": last_msg.is_read if last_msg else None,
+            } if last_msg else None,
+        })
+    return JsonResponse({"conversations": data})
+
+
+@login_required
+def thread_messages(request, user_id: int):
+    """
+    Get or create a conversation with another user and list messages.
+    GET → list messages. POST → send message (body in 'body').
+    """
+    try:
+        other_user = User.objects.get(id=user_id)
+    except User.DoesNotExist:
+        return HttpResponseBadRequest("User does not exist")
+    if other_user.id == request.user.id:
+        return HttpResponseBadRequest("Cannot message yourself")
+
+    convo = Conversation.get_or_create_between(request.user, other_user)
+
+    if request.method == "POST":
+        body = (request.POST.get("body") or "").strip()
+        if not body:
+            return HttpResponseBadRequest("Message body required")
+        Message.objects.create(
+            conversation=convo,
+            sender=request.user,
+            recipient=other_user,
+            body=body,
+        )
+        return JsonResponse({"status": "sent"})
+
+    # GET: list messages
+    messages_qs = convo.messages.select_related("sender", "recipient").order_by("created_at")
+    items = [
+        {
+            "id": m.id,
+            "sender_id": m.sender_id,
+            "recipient_id": m.recipient_id,
+            "body": m.body,
+            "created_at": m.created_at.isoformat(),
+            "is_read": m.is_read,
+        }
+        for m in messages_qs
+    ]
+    return JsonResponse({
+        "conversation_id": convo.id,
+        "with_user": {"id": other_user.id, "username": other_user.username},
+        "messages": items,
+    })
+
+
+@login_required
+def mark_read(request, conversation_id: int):
+    """
+    Mark all messages addressed to current user in given conversation as read.
+    POST only.
+    """
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    try:
+        convo = Conversation.objects.get(id=conversation_id)
+    except Conversation.DoesNotExist:
+        return HttpResponseBadRequest("Conversation not found")
+
+    uid = request.user.id
+    if uid not in convo.participants():
+        return HttpResponseForbidden("Not a participant")
+
+    (Message.objects
+        .filter(conversation=convo, recipient_id=uid, is_read=False)
+        .update(is_read=True))
+    return JsonResponse({"status": "ok"})
