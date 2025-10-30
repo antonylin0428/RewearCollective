@@ -8,7 +8,9 @@ from .forms import UserProfileForm
 from .forms import DocumentForm
 from .models import Document
 from allauth.account.forms import AddEmailForm
-
+import boto3
+from django.conf import settings
+from django.core.files.base import ContentFile
 
 
 
@@ -127,16 +129,46 @@ def profile_view(request):
 
 @login_required
 def upload_file(request):
-    if request.method == 'POST':
-        form = DocumentForm(request.POST, request.FILES)
-        if form.is_valid():
-            doc = form.save(commit=False)
-            doc.user = request.user
-            doc.save()
-            return redirect('file_list')
-    else:
-        form = DocumentForm()
-    return render(request, 'upload.html', {'form': form})
+    if request.method == 'POST' and 'file' in request.FILES:
+        my_file = request.FILES['file']
+        uploaded_file = ContentFile(my_file.read())
+
+        # Initialize S3 client
+        s3 = boto3.client(
+            's3',
+            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+            region_name=settings.AWS_S3_REGION_NAME
+        )
+
+        bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+        content_type = my_file.content_type
+
+        # Example: user_5/filename.pdf
+        upload_key = f"user_{request.user.id}/{my_file.name}"
+
+        # Upload file
+        s3.upload_fileobj(
+            uploaded_file,
+            bucket_name,
+            upload_key,
+            ExtraArgs={
+                'ContentType': content_type,
+                'ACL': 'public-read'}
+        )
+
+        # Construct file URL
+        s3_url = f"https://{bucket_name}.s3.us-east-2.amazonaws.com/{upload_key}"
+
+        # Save to your Document model
+        Document.objects.create(
+            user=request.user,
+            file=upload_key  # just the S3 path, not the full URL
+        )   
+
+        return render(request, 'upload_success.html', {'url': s3_url})
+
+    return render(request, 'upload.html')
 
 @login_required
 def file_list(request):

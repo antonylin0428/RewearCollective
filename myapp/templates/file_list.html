@@ -1,7 +1,7 @@
 <ul>
 {% for doc in files %}
     <li>
-        <a href="{{ doc.file.url }}" target="_blank">{{ doc.file.name }}</a>
+        <a href="https://project-b01.s3.us-east-2.amazonaws.com/{{ doc.file }}">{{ doc.file }}</a>
     </li>
 {% empty %}
     <li>No files uploaded yet.</li>
