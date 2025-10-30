@@ -43,7 +43,8 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
-    'myapp'
+    'myapp',
+    'storages',
 ]
 
 SITE_ID = 1
