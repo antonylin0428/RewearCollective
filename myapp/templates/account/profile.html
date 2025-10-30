@@ -99,6 +99,12 @@
 
         <hr>
 
+        <p>
+            <a href="{% url 'upload_file' %}">Manage Your Files</a>
+        </p>
+
+        <hr>
+        
         <form action="{% url 'account_logout' %}" method="post">
             {% csrf_token %}
             <button type="submit" class="logout-btn">Sign Out</button>

@@ -33,4 +33,6 @@ urlpatterns = [
     path("accounts/", include("allauth.urls")),
     path("", include("myapp.urls")),
     path('', lambda request: redirect('account_login')),
+    path('', include('myapp.urls')),
+    path('admin/', admin.site.urls),
 ]

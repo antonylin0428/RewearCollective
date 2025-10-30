@@ -5,6 +5,8 @@ from django.contrib.auth.models import User
 
 from .models import UserProfile
 from .forms import UserProfileForm
+from .forms import DocumentForm
+from .models import Document
 from allauth.account.forms import AddEmailForm
 
 
@@ -122,3 +124,21 @@ def profile_view(request):
         user.save()
         return redirect("account_profile")  # reload page
     return render(request, "account/profile.html")
+
+@login_required
+def upload_file(request):
+    if request.method == 'POST':
+        form = DocumentForm(request.POST, request.FILES)
+        if form.is_valid():
+            doc = form.save(commit=False)
+            doc.user = request.user
+            doc.save()
+            return redirect('file_list')
+    else:
+        form = DocumentForm()
+    return render(request, 'upload.html', {'form': form})
+
+@login_required
+def file_list(request):
+    files = Document.objects.filter(user=request.user)
+    return render(request, 'file_list.html', {'files': files})
