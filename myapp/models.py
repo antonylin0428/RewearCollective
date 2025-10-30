@@ -7,3 +7,56 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return self.user.username
+
+
+class Conversation(models.Model):
+    """
+    A simple 1:1 conversation between two users.
+    Enforce uniqueness of (user_a, user_b) regardless of order.
+    """
+    user_a = models.ForeignKey(User, on_delete=models.CASCADE, related_name="conversations_as_a")
+    user_b = models.ForeignKey(User, on_delete=models.CASCADE, related_name="conversations_as_b")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user_a", "user_b"],
+                name="unique_conversation_ordered",
+            )
+        ]
+
+    def participants(self):
+        return {self.user_a_id, self.user_b_id}
+
+    def __str__(self):
+        return f"Conversation({self.user_a.username}, {self.user_b.username})"
+
+    @staticmethod
+    def get_or_create_between(user1: User, user2: User):
+        if user1.id < user2.id:
+            a, b = user1, user2
+        else:
+            a, b = user2, user1
+        convo, _ = Conversation.objects.get_or_create(user_a=a, user_b=b)
+        return convo
+
+
+class Message(models.Model):
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="messages")
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name="sent_messages")
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name="received_messages")
+    body = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [
+            models.Index(fields=["conversation", "created_at"]),
+            models.Index(fields=["recipient", "is_read"]),
+        ]
+
+    def __str__(self):
+        return f"Msg from {self.sender.username} to {self.recipient.username}"
