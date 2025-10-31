@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseForbidden
+from django.db import models
 
 from .models import UserProfile, Conversation, Message
 from .forms import UserProfileForm
