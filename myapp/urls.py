@@ -12,4 +12,5 @@ urlpatterns = [
     path("messages/", views.conversations_list, name="messages_conversations"),
     path("messages/with/<int:user_id>/", views.thread_messages, name="messages_thread"),
     path("messages/<int:conversation_id>/read/", views.mark_read, name="messages_mark_read"),
+    path("messages/start/", views.start_conversation, name="start_conversation"),
 ]

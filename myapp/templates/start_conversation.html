@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Start a New Conversation</h2>
+<hr>
+
+<ul>
+  {% for user in users %}
+    <li>
+      <a href="{% url 'messages_thread' user.id %}">
+        {{ user.username }}
+      </a>
+    </li>
+  {% empty %}
+    <li>No other users available to chat with.</li>
+  {% endfor %}
+</ul>
+
+<p><a href="{% url 'messages_conversations' %}">← Back to Conversations</a></p>
+{% endblock %}

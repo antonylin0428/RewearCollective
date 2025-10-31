@@ -1,9 +1,10 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User
-from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseForbidden
+from django.http import HttpResponseBadRequest, HttpResponseForbidden
 from django.db import models
+from django.db.models import Q
 
 from .models import UserProfile, Conversation, Message
 from .forms import UserProfileForm
@@ -182,50 +183,43 @@ def file_list(request):
 @login_required
 def conversations_list(request):
     """
-    Return the current user's conversations with last message preview.
-    JSON response for easy front-end integration.
+    Display a list of all conversations for the current user.
     """
     uid = request.user.id
     convos = (
         Conversation.objects
-        .filter(models.Q(user_a_id=uid) | models.Q(user_b_id=uid))
+        .filter(Q(user_a_id=uid) | Q(user_b_id=uid))
         .order_by("-updated_at")
+        .prefetch_related("messages")
     )
-    data = []
-    for c in convos:
-        other = c.user_b if c.user_a_id == uid else c.user_a
-        last_msg = c.messages.order_by("-created_at").first()
-        data.append({
-            "conversation_id": c.id,
-            "with_user": {"id": other.id, "username": other.username},
-            "last_message": {
-                "id": last_msg.id if last_msg else None,
-                "sender_id": last_msg.sender_id if last_msg else None,
-                "body": last_msg.body if last_msg else None,
-                "created_at": last_msg.created_at.isoformat() if last_msg else None,
-                "is_read": last_msg.is_read if last_msg else None,
-            } if last_msg else None,
+
+    conversation_data = []
+    for convo in convos:
+        other = convo.user_b if convo.user_a_id == uid else convo.user_a
+        last_msg = convo.messages.order_by("-created_at").first()
+        conversation_data.append({
+            "convo": convo,
+            "other": other,
+            "last_message": last_msg,
         })
-    return JsonResponse({"conversations": data})
+
+    return render(request, "messages_list.html", {"conversations": conversation_data})
 
 
 @login_required
-def thread_messages(request, user_id: int):
+def thread_messages(request, user_id):
     """
-    Get or create a conversation with another user and list messages.
-    GET → list messages. POST → send message (body in 'body').
+    Display and handle a 1:1 conversation with another user.
+    GET → show thread, POST → send a message.
     """
-    try:
-        other_user = User.objects.get(id=user_id)
-    except User.DoesNotExist:
-        return HttpResponseBadRequest("User does not exist")
-    if other_user.id == request.user.id:
-        return HttpResponseBadRequest("Cannot message yourself")
+    other_user = get_object_or_404(User, id=user_id)
+    if other_user == request.user:
+        return HttpResponseBadRequest("You cannot message yourself.")
 
     convo = Conversation.get_or_create_between(request.user, other_user)
 
     if request.method == "POST":
-        body = (request.POST.get("body") or "").strip()
+        body = request.POST.get("body", "").strip()
         if not body:
             return HttpResponseBadRequest("Message body required")
         Message.objects.create(
@@ -234,46 +228,45 @@ def thread_messages(request, user_id: int):
             recipient=other_user,
             body=body,
         )
-        return JsonResponse({"status": "sent"})
+        convo.save()  # refresh updated_at timestamp
+        return redirect("messages_thread", user_id=other_user.id)
 
-    # GET: list messages
-    messages_qs = convo.messages.select_related("sender", "recipient").order_by("created_at")
-    items = [
-        {
-            "id": m.id,
-            "sender_id": m.sender_id,
-            "recipient_id": m.recipient_id,
-            "body": m.body,
-            "created_at": m.created_at.isoformat(),
-            "is_read": m.is_read,
-        }
-        for m in messages_qs
-    ]
-    return JsonResponse({
-        "conversation_id": convo.id,
-        "with_user": {"id": other_user.id, "username": other_user.username},
-        "messages": items,
+    # mark all incoming messages as read
+    Message.objects.filter(
+        conversation=convo, recipient=request.user, is_read=False
+    ).update(is_read=True)
+
+    msgs = convo.messages.select_related("sender").order_by("created_at")
+    return render(request, "thread.html", {
+        "messages": msgs,
+        "other": other_user,
     })
 
 
 @login_required
 def mark_read(request, conversation_id: int):
     """
-    Mark all messages addressed to current user in given conversation as read.
-    POST only.
+    Mark all messages addressed to current user in a conversation as read.
     """
     if request.method != "POST":
         return HttpResponseBadRequest("POST required")
-    try:
-        convo = Conversation.objects.get(id=conversation_id)
-    except Conversation.DoesNotExist:
-        return HttpResponseBadRequest("Conversation not found")
 
+    convo = get_object_or_404(Conversation, id=conversation_id)
     uid = request.user.id
     if uid not in convo.participants():
         return HttpResponseForbidden("Not a participant")
 
-    (Message.objects
-        .filter(conversation=convo, recipient_id=uid, is_read=False)
-        .update(is_read=True))
-    return JsonResponse({"status": "ok"})
+    Message.objects.filter(
+        conversation=convo, recipient_id=uid, is_read=False
+    ).update(is_read=True)
+
+    return redirect("messages_thread", user_id=convo.user_a.id if convo.user_b_id == uid else convo.user_b.id)
+
+@login_required
+def start_conversation(request):
+    """
+    Show a list of all other users so the current user can start a chat.
+    Clicking a name redirects to the thread view.
+    """
+    users = User.objects.exclude(id=request.user.id).order_by("username")
+    return render(request, "start_conversation.html", {"users": users})

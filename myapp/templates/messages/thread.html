@@ -1,13 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
 <h2>Chat with {{ other.username }}</h2>
+<hr>
 
-<ul>
+<div style="border:1px solid #ccc; padding:10px; max-height:400px; overflow-y:auto;">
   {% for m in messages %}
-    <li><strong>{{ m.sender.username }}:</strong> {{ m.body }} <small>{{ m.created_at }}</small></li>
+    <div style="margin-bottom:8px;">
+      <strong>{{ m.sender.username }}:</strong>
+      {{ m.body }}
+      <small style="color:gray;">{{ m.created_at|date:"M d, H:i" }}</small>
+    </div>
+  {% empty %}
+    <p>No messages yet.</p>
   {% endfor %}
-</ul>
+</div>
 
-<form method="post" action="{% url 'messages_thread' other.id %}">
+<form method="post" action="{% url 'messages_thread' other.id %}" style="margin-top:1em;">
   {% csrf_token %}
-  <input name="body" placeholder="Type a message…" required />
-  <button>Send</button>
+  <input type="text" name="body" placeholder="Type a message..." style="width:80%;" required>
+  <button type="submit">Send</button>
 </form>
+
+<p><a href="{% url 'messages_conversations' %}">← Back to all conversations</a></p>
+{% endblock %}
