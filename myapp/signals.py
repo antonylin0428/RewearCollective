@@ -8,9 +8,3 @@ def create_profile(sender, instance, created, **kwargs):
     if created:
         UserProfile.objects.create(user=instance)
 
-#signal so every user gets a profile
-@receiver(post_save, sender=User)
-def ensure_profile(sender, instance, created, **kwargs):
-    if created:
-        UserProfile.objects.create(user=instance)
-
