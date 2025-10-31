@@ -1,0 +1,13 @@
+<h2>Chat with {{ other.username }}</h2>
+
+<ul>
+  {% for m in messages %}
+    <li><strong>{{ m.sender.username }}:</strong> {{ m.body }} <small>{{ m.created_at }}</small></li>
+  {% endfor %}
+</ul>
+
+<form method="post" action="{% url 'messages_thread' other.id %}">
+  {% csrf_token %}
+  <input name="body" placeholder="Type a message…" required />
+  <button>Send</button>
+</form>

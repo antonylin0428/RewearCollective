@@ -17,12 +17,6 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
-urlpatterns = [
-    path('admin/', admin.site.urls),
-    path("accounts/", include("allauth.urls")),
-    path('', include('myapp.urls')), 
-]
-
 from myapp import views
 from django.shortcuts import redirect
 
@@ -32,7 +26,5 @@ urlpatterns = [
     path("accounts/profile/", views.profile_settings, name="account_profile"),
     path("accounts/", include("allauth.urls")),
     path("", include("myapp.urls")),
-    path('', lambda request: redirect('account_login')),
-    path('', include('myapp.urls')),
-    path('admin/', admin.site.urls),
+    path("", lambda request: redirect('account_login'))
 ]

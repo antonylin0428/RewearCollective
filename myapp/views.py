@@ -41,7 +41,7 @@ def dashboard(request):
         "profile": profile,            # access {{ profile.role }} in templates
         "role": profile.role,          # access {{ role }} if you prefer
     }
-    return render(request, "account/profile.html", context)
+    return render(request, "dashboard.html", context)
 
 
 # @login_required
