@@ -14,6 +14,7 @@ from allauth.account.forms import AddEmailForm
 import boto3
 from django.conf import settings
 from django.core.files.base import ContentFile
+from django.views.decorators.http import require_POST
 
 
 
@@ -270,3 +271,22 @@ def start_conversation(request):
     """
     users = User.objects.exclude(id=request.user.id).order_by("username")
     return render(request, "start_conversation.html", {"users": users})
+
+
+@login_required
+@require_POST
+def set_profile_img_from_document(request, doc_id: int):
+    #to reuse a document that has already been uploaded
+
+    doc = get_object_or_404(Document, id=doc_id, user=request.user)
+
+    lower = str(doc.file).lower()
+    if not lower.endswith((".jpg", ".jpeg", ".png", ".webp")):
+        return HttpResponseBadRequest("Please choose an image file (jpg, jpeg, png, webp).")
+
+    profile = UserProfile.objects.get(user=request.user)
+    profile.profile_img_key = str(doc.file)
+    profile.save(update_fields=["profile_img_key"])
+
+    message.success(request, "Profile picture updated.")
+    return redirect("profile")
