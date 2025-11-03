@@ -1,9 +1,20 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.conf import settings
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     role = models.CharField(max_length=50, default='User')
+    profile_img_key = models.CharField(max_length=255, blank=True)
+
+    @property
+    def profile_img_url(self):
+        if not self.profile_img_key:
+            return ""
+        bucket = settings.AWS_STORAGE_BUCKET_NAME
+        region = settings.AWS_S3_REGION_NAME
+        return f"https://{bucket}.s3.{region}.amazonaws.com/{self.profile_img_key}"
+        
 
     def __str__(self):
         return self.user.username
