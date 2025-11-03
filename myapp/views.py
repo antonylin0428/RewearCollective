@@ -288,5 +288,5 @@ def set_profile_img_from_document(request, doc_id: int):
     profile.profile_img_key = str(doc.file)
     profile.save(update_fields=["profile_img_key"])
 
-    message.success(request, "Profile picture updated.")
+    messages.success(request, "Profile picture updated.")
     return redirect("profile")
