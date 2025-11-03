@@ -13,4 +13,10 @@ urlpatterns = [
     path("messages/with/<int:user_id>/", views.thread_messages, name="messages_thread"),
     path("messages/<int:conversation_id>/read/", views.mark_read, name="messages_mark_read"),
     path("messages/start/", views.start_conversation, name="start_conversation"),
+
+    #profile picture upload
+    path("account/avatar/from/<int:doc_id>/",
+    views.set_profile_img_from_document,
+    name="set_profile_img_from_document",
+    ),      
 ]
