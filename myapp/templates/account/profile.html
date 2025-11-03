@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+    <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -70,6 +70,27 @@
 <body>
     <div class="container">
         <h2>User Profile</h2>
+
+        {% load static %}
+
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            {% with url=request.user.userprofile.profile_img_url %}
+                {% if url %}
+                    <img src="{{ url }}" alt="avatar"
+                         style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 6px rgba(0,0,0,0.2);">
+                {% else %}
+                    <img src="{% static 'images/default-avatar.png' %}" alt="avatar"
+                         style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 6px rgba(0,0,0,0.2);">
+                {% endif %}
+            {% endwith %}
+
+            <div style="margin-top: 0.75rem;">
+                <a href="{% url 'file_list' %}"
+                   style="color:#007bff;text-decoration:none;font-weight:bold;">
+                   Change profile picture
+                </a>
+            </div>
+        </div>
 
         <p><strong>Username:</strong> {{ user.username }}</p>
         <p><strong>Email:</strong> {{ user.email }}</p>
