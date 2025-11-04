@@ -15,8 +15,6 @@ urlpatterns = [
     path("messages/start/", views.start_conversation, name="start_conversation"),
 
     #profile picture upload
-    path("account/avatar/from/<int:doc_id>/",
-    views.set_profile_img_from_document,
-    name="set_profile_img_from_document",
-    ),      
+    path("account/avatar/upload/", views.upload_profile_img, name="upload_profile_img"),
+    path("account/avatar/from/<int:doc_id>/", views.set_profile_img_from_document, name="set_profile_img_from_document"),     
 ]
