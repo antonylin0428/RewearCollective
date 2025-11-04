@@ -406,3 +406,32 @@ def create_post(request):
         return redirect('my_posts')
 
     return render(request, 'create_post.html')
+
+@login_required
+def delete_post(request, post_id):
+    try:
+        post = Post.objects.get(id=post_id, user=request.user)
+    except Post.DoesNotExist:
+        messages.error(request, "Post not found or you don’t have permission to delete it.")
+        return redirect('my_posts')
+
+    # Initialize S3 client
+    s3 = boto3.client(
+        's3',
+        aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+        aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+        region_name=settings.AWS_S3_REGION_NAME
+    )
+
+    # Delete from S3 if image exists
+    if post.image_key:
+        try:
+            s3.delete_object(Bucket=settings.AWS_STORAGE_BUCKET_NAME, Key=post.image_key)
+            print(f"Deleted from S3: {post.image_key}")
+        except Exception as e:
+            print(f"Failed to delete from S3: {e}")
+
+    # Delete the Post record
+    post.delete()
+    messages.success(request, "Post deleted successfully.")
+    return redirect('my_posts')
