@@ -14,6 +14,7 @@ from allauth.account.forms import AddEmailForm
 import boto3
 from django.conf import settings
 from django.core.files.base import ContentFile
+from django.views.decorators.http import require_POST
 
 
 
@@ -270,3 +271,86 @@ def start_conversation(request):
     """
     users = User.objects.exclude(id=request.user.id).order_by("username")
     return render(request, "start_conversation.html", {"users": users})
+
+
+@login_required
+@require_POST
+def set_profile_img_from_document(request, doc_id: int):
+    #to reuse a document that has already been uploaded
+
+    doc = get_object_or_404(Document, id=doc_id, user=request.user)
+
+    lower = str(doc.file).lower()
+    if not lower.endswith((".jpg", ".jpeg", ".png", ".webp")):
+        return HttpResponseBadRequest("Please choose an image file (jpg, jpeg, png, webp).")
+
+    profile = UserProfile.objects.get(user=request.user)
+    profile.profile_img_key = str(doc.file)
+    profile.save(update_fields=["profile_img_key"])
+
+    messages.success(request, "Profile picture updated.")
+    return redirect("profile")
+
+
+@login_required
+def upload_profile_img(request):
+    """
+    Uploads an image to S3 and sets it as the user's profile picture.
+    Automatically deletes any previous profile image from S3.
+    """
+    if request.method == 'POST' and 'file' in request.FILES:
+        my_file = request.FILES['file']
+
+        # Ensure it's an image
+        if not my_file.name.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+            messages.error(request, "Please upload an image file (jpg, jpeg, png, or webp).")
+            return redirect("profile")
+
+        uploaded_file = ContentFile(my_file.read())
+
+        # Initialize S3 client
+        s3 = boto3.client(
+            's3',
+            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+            region_name=settings.AWS_S3_REGION_NAME
+        )
+
+        bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+        content_type = my_file.content_type
+        upload_key = f"user_{request.user.id}/profile_{my_file.name}"
+
+        # Retrieve user profile
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+
+        # Delete old profile image if it exists
+        if profile.profile_img_key:
+            try:
+                s3.delete_object(Bucket=bucket_name, Key=profile.profile_img_key)
+            except Exception as e:
+                # Log or ignore; we don't want a failed delete to stop upload
+                print(f"Warning: could not delete old profile image: {e}")
+
+        # Upload new file to S3
+        s3.upload_fileobj(
+            uploaded_file,
+            bucket_name,
+            upload_key,
+            ExtraArgs={
+                'ContentType': content_type,
+                'ACL': 'public-read'
+            }
+        )
+
+        # Update profile with new key
+        profile.profile_img_key = upload_key
+        profile.save(update_fields=["profile_img_key"])
+
+        # Save a record (optional, for history / listing)
+        Document.objects.create(user=request.user, file=upload_key)
+
+        messages.success(request, "Profile picture updated successfully.")
+        return redirect("profile")
+
+    messages.error(request, "No image file provided.")
+    return redirect("profile")

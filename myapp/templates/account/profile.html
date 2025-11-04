@@ -71,6 +71,46 @@
     <div class="container">
         <h2>User Profile</h2>
 
+        {% load static %}
+
+        {% if messages %}
+            <ul style="list-style:none;padding:0;">
+                {% for message in messages %}
+                    <li style="background:#e0ffe0;border-left:4px solid #4CAF50;padding:8px;margin-bottom:5px;">
+                        {{ message }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <!-- Profile image -->
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            {% with url=request.user.userprofile.profile_img_url %}
+                {% if url %}
+                    <img src="{{ url }}" alt="avatar"
+                         style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 6px rgba(0,0,0,0.2);">
+                {% else %}
+                    <img src="{% static 'images/default-avatar.png' %}" alt="avatar"
+                         style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 6px rgba(0,0,0,0.2);">
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Upload new profile image -->
+        <div style="text-align: center; margin-top: 1rem;">
+            <form method="post" action="{% url 'upload_profile_img' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <label for="file" style="font-weight:bold;">Upload new profile image:</label><br>
+                <input type="file" name="file" accept="image/*" style="margin-top:0.5rem;"><br>
+                <button type="submit" class="update-btn" style="margin-top:0.75rem;">
+                    Upload Profile Picture
+                </button>
+            </form>
+        </div>
+
+        <hr>
+
+        <!-- User Info -->
         <p><strong>Username:</strong> {{ user.username }}</p>
         <p><strong>Email:</strong> {{ user.email }}</p>
         <p><strong>Role:</strong>
@@ -83,6 +123,7 @@
             {% endif %}
         </p>
 
+        <!-- Update basic info -->
         <form method="post">
             {% csrf_token %}
             <label>Email:</label>
@@ -99,11 +140,7 @@
 
         <hr>
 
-        <p>
-            <a href="{% url 'upload_file' %}">Manage Your Files</a>
-        </p>
-
-        <!--Back to Dashboard button-->
+        <!-- Back to dashboard -->
         <div style="margin-top: 1rem; text-align: center;">
             <a href="{% url 'dashboard' %}"
                style="display:inline-block;
@@ -117,7 +154,8 @@
         </div>
 
         <hr>
-        
+
+        <!-- Sign out -->
         <form action="{% url 'account_logout' %}" method="post">
             {% csrf_token %}
             <button type="submit" class="logout-btn">Sign Out</button>
