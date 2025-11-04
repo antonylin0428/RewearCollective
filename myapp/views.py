@@ -356,11 +356,13 @@ def upload_profile_img(request):
 
 @login_required
 def feed(request):
-    return render(request, "feed.html")
+    posts = Post.objects.all().order_by('-created_at')
+    return render(request, 'feed.html', {'posts': posts})
 
 @login_required
 def my_posts(request):
-    return render(request, "my_posts.html")
+    posts = Post.objects.filter(user=request.user).order_by('-created_at')
+    return render(request, 'my_posts.html', {'posts': posts})
 
 @login_required
 def create_post(request):
