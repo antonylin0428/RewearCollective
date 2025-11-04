@@ -6,10 +6,8 @@ from django.http import HttpResponseBadRequest, HttpResponseForbidden
 from django.db import models
 from django.db.models import Q
 
-from .models import UserProfile, Conversation, Message
-from .forms import UserProfileForm
-from .forms import DocumentForm
-from .models import Document
+from .models import UserProfile, Conversation, Message, Post, Document
+from .forms import UserProfileForm, DocumentForm, PostForm
 from allauth.account.forms import AddEmailForm
 import boto3
 from django.conf import settings
@@ -363,3 +361,46 @@ def feed(request):
 @login_required
 def my_posts(request):
     return render(request, "my_posts.html")
+
+@login_required
+def create_post(request):
+    if request.method == 'POST':
+        caption = request.POST.get('caption')
+        image = request.FILES.get('image')
+
+        if not image:
+            messages.error(request, "Please select an image to upload.")
+            return redirect('create_post')
+
+        # Upload to S3
+        s3 = boto3.client(
+            's3',
+            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+            region_name=settings.AWS_S3_REGION_NAME
+        )
+
+        bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+        key = f"user_{request.user.id}/posts/{image.name}"
+
+        s3.upload_fileobj(
+            image,
+            bucket_name,
+            key,
+            ExtraArgs={
+                'ContentType': image.content_type,
+                'ACL': 'public-read'
+            }
+        )
+
+        # Save post in database
+        Post.objects.create(
+            user=request.user,
+            image_key=key,
+            caption=caption
+        )
+
+        messages.success(request, "Post created successfully!")
+        return redirect('my_posts')
+
+    return render(request, 'create_post.html')

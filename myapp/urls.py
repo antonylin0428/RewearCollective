@@ -19,5 +19,6 @@ urlpatterns = [
 
     path("feed/", views.feed, name="feed"),
     path("my-posts/", views.my_posts, name="my_posts"),
+    path("create-post/", views.create_post, name="create_post"),
 
 ]

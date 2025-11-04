@@ -7,17 +7,28 @@
 <h2 style="text-align:center;">My Posts</h2>
 <hr>
 
-<p style="text-align:center; color:#555;">
-    Here you’ll see all posts you’ve created.
-</p>
-
-<!-- Placeholder for when no posts exist -->
-<div style="text-align:center; margin-top:2rem;">
-    <p style="color:#777;">You haven’t created any posts yet.</p>
-    <a href="#" 
-       style="background-color:#007bff; color:white; text-decoration:none;
+<div style="text-align:center; margin-bottom:1.5rem;">
+    <a href="{% url 'create_post' %}"
+       style="background-color:#4CAF50; color:white; text-decoration:none;
               padding:10px 15px; border-radius:5px; font-weight:bold;">
-        Create Your First Post
+        ➕ Create Post
     </a>
 </div>
+
+{% if posts %}
+    <div style="display:flex; flex-direction:column; gap:1.5rem;">
+        {% for post in posts %}
+            <div style="background:white; border-radius:10px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+                <p><strong>{{ post.user.username }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</p>
+                <img src="{{ post.image_url }}" alt="Post image"
+                     style="width:100%; border-radius:10px; margin-top:0.5rem;">
+                {% if post.caption %}
+                    <p style="margin-top:0.5rem;">{{ post.caption }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p style="text-align:center; color:#777;">You haven’t created any posts yet.</p>
+{% endif %}
 {% endblock %}

@@ -82,3 +82,15 @@ class Document(models.Model):
     user = models.ForeignKey('auth.User', on_delete=models.CASCADE)
     file = models.FileField(upload_to=user_directory_path)
     uploaded_at = models.DateTimeField(auto_now_add=True)
+
+class Post(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    image_key = models.CharField(max_length=255)
+    caption = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def image_url(self):
+        return f"https://{settings.AWS_STORAGE_BUCKET_NAME}.s3.us-east-2.amazonaws.com/{self.image_key}"
+
+    def __str__(self):
+        return f"{self.user.username} - {self.caption[:30]}"
