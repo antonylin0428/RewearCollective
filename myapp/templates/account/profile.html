@@ -1,165 +1,81 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>User Profile</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #fafafa;
-            margin: 0;
-            padding: 0;
-        }
+{% extends "base.html" %}
+{% load static %}
 
-        .container {
-            max-width: 600px;
-            margin: 3rem auto;
-            padding: 2rem;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
+{% block title %}User Profile{% endblock %}
 
-        h2 {
-            text-align: center;
-            color: #333;
-        }
+{% block content %}
+<h2 style="text-align:center;">User Profile</h2>
 
-        form {
-            margin-top: 1.5rem;
-        }
+{% if messages %}
+    <ul style="list-style:none;padding:0;">
+        {% for message in messages %}
+            <li style="background:#e0ffe0;border-left:4px solid #4CAF50;padding:8px;margin-bottom:5px;">
+                {{ message }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
 
-        label {
-            display: block;
-            margin-top: 0.5rem;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 8px;
-            margin-top: 0.25rem;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        button {
-            margin-top: 1rem;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        .update-btn {
-            background-color: #4CAF50;
-            color: white;
-        }
-
-        .logout-btn {
-            background-color: #f44336;
-            color: white;
-            width: 100%;
-        }
-
-        hr {
-            margin: 2rem 0;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h2>User Profile</h2>
-
-        {% load static %}
-
-        {% if messages %}
-            <ul style="list-style:none;padding:0;">
-                {% for message in messages %}
-                    <li style="background:#e0ffe0;border-left:4px solid #4CAF50;padding:8px;margin-bottom:5px;">
-                        {{ message }}
-                    </li>
-                {% endfor %}
-            </ul>
+<!-- Profile image -->
+<div style="text-align: center; margin-bottom: 1.5rem;">
+    {% with url=request.user.userprofile.profile_img_url %}
+        {% if url %}
+            <img src="{{ url }}" alt="avatar"
+                 style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 6px rgba(0,0,0,0.2);">
+        {% else %}
+            <img src="{% static 'images/default-avatar.png' %}" alt="avatar"
+                 style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 6px rgba(0,0,0,0.2);">
         {% endif %}
+    {% endwith %}
+</div>
 
-        <!-- Profile image -->
-        <div style="text-align: center; margin-bottom: 1.5rem;">
-            {% with url=request.user.userprofile.profile_img_url %}
-                {% if url %}
-                    <img src="{{ url }}" alt="avatar"
-                         style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 6px rgba(0,0,0,0.2);">
-                {% else %}
-                    <img src="{% static 'images/default-avatar.png' %}" alt="avatar"
-                         style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 6px rgba(0,0,0,0.2);">
-                {% endif %}
-            {% endwith %}
-        </div>
+<!-- Upload new profile image -->
+<div style="text-align: center; margin-top: 1rem;">
+    <form method="post" action="{% url 'upload_profile_img' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label for="file" style="font-weight:bold;">Upload new profile image:</label><br>
+        <input type="file" name="file" accept="image/*" style="margin-top:0.5rem;"><br>
+        <button type="submit" class="update-btn" style="margin-top:0.75rem;">
+            Upload Profile Picture
+        </button>
+    </form>
+</div>
 
-        <!-- Upload new profile image -->
-        <div style="text-align: center; margin-top: 1rem;">
-            <form method="post" action="{% url 'upload_profile_img' %}" enctype="multipart/form-data">
-                {% csrf_token %}
-                <label for="file" style="font-weight:bold;">Upload new profile image:</label><br>
-                <input type="file" name="file" accept="image/*" style="margin-top:0.5rem;"><br>
-                <button type="submit" class="update-btn" style="margin-top:0.75rem;">
-                    Upload Profile Picture
-                </button>
-            </form>
-        </div>
+<hr>
 
-        <hr>
+<!-- User Info -->
+<p><strong>Username:</strong> {{ user.username }}</p>
+<p><strong>Email:</strong> {{ user.email }}</p>
+<p><strong>Role:</strong>
+    {% if user.is_superuser %}
+        Admin
+    {% elif user.is_staff %}
+        Staff
+    {% else %}
+        Regular User
+    {% endif %}
+</p>
 
-        <!-- User Info -->
-        <p><strong>Username:</strong> {{ user.username }}</p>
-        <p><strong>Email:</strong> {{ user.email }}</p>
-        <p><strong>Role:</strong>
-            {% if user.is_superuser %}
-                Admin
-            {% elif user.is_staff %}
-                Staff
-            {% else %}
-                Regular User
-            {% endif %}
-        </p>
+<!-- Update basic info -->
+<form method="post">
+    {% csrf_token %}
+    <label>Email:</label>
+    <input type="email" name="email" value="{{ user.email }}">
 
-        <!-- Update basic info -->
-        <form method="post">
-            {% csrf_token %}
-            <label>Email:</label>
-            <input type="email" name="email" value="{{ user.email }}">
+    <label>First name:</label>
+    <input type="text" name="first_name" value="{{ user.first_name }}">
 
-            <label>First name:</label>
-            <input type="text" name="first_name" value="{{ user.first_name }}">
+    <label>Last name:</label>
+    <input type="text" name="last_name" value="{{ user.last_name }}">
 
-            <label>Last name:</label>
-            <input type="text" name="last_name" value="{{ user.last_name }}">
+    <button type="submit" class="update-btn">Update</button>
+</form>
 
-            <button type="submit" class="update-btn">Update</button>
-        </form>
+<hr>
 
-        <hr>
-
-        <!-- Back to dashboard -->
-        <div style="margin-top: 1rem; text-align: center;">
-            <a href="{% url 'dashboard' %}"
-               style="display:inline-block;
-                      padding:10px 15px;
-                      background-color:#007bff;
-                      color:white;
-                      text-decoration:none;
-                      border-radius:5px;">
-                ← Back to Dashboard
-            </a>
-        </div>
-
-        <hr>
-
-        <!-- Sign out -->
-        <form action="{% url 'account_logout' %}" method="post">
-            {% csrf_token %}
-            <button type="submit" class="logout-btn">Sign Out</button>
-        </form>
-    </div>
-</body>
-</html>
+<!-- Sign out -->
+<form action="{% url 'account_logout' %}" method="post">
+    {% csrf_token %}
+    <button type="submit" class="logout-btn">Sign Out</button>
+</form>
+{% endblock %}

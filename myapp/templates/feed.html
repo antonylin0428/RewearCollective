@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Feed{% endblock %}
+
+{% block content %}
+<h2 style="text-align:center;">Feed</h2>
+<hr>
+
+<p style="text-align:center; color:#555;">
+    Welcome to your feed! Posts from other users or updates will appear here.
+</p>
+
+<!-- Placeholder post cards -->
+<div style="display:flex; flex-direction:column; gap:1.5rem; margin-top:2rem;">
+    <div style="background:white; border-radius:10px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+        <h3>Example Post Title</h3>
+        <p style="color:#555;">This is an example post. You’ll soon be able to view and interact with other users’ posts here.</p>
+        <small style="color:#888;">Posted by <strong>User123</strong> • Nov 3, 2025</small>
+    </div>
+
+    <div style="background:white; border-radius:10px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+        <h3>Another Post Title</h3>
+        <p style="color:#555;">Stay tuned — this feed will automatically populate with the latest activity.</p>
+        <small style="color:#888;">Posted by <strong>User456</strong> • Nov 2, 2025</small>
+    </div>
+</div>
+{% endblock %}
