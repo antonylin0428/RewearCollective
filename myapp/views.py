@@ -6,10 +6,8 @@ from django.http import HttpResponseBadRequest, HttpResponseForbidden
 from django.db import models
 from django.db.models import Q
 
-from .models import UserProfile, Conversation, Message
-from .forms import UserProfileForm
-from .forms import DocumentForm
-from .models import Document
+from .models import UserProfile, Conversation, Message, Post, Document
+from .forms import UserProfileForm, DocumentForm, PostForm
 from allauth.account.forms import AddEmailForm
 import boto3
 from django.conf import settings
@@ -358,8 +356,82 @@ def upload_profile_img(request):
 
 @login_required
 def feed(request):
-    return render(request, "feed.html")
+    posts = Post.objects.all().order_by('-created_at')
+    return render(request, 'feed.html', {'posts': posts})
 
 @login_required
 def my_posts(request):
-    return render(request, "my_posts.html")
+    posts = Post.objects.filter(user=request.user).order_by('-created_at')
+    return render(request, 'my_posts.html', {'posts': posts})
+
+@login_required
+def create_post(request):
+    if request.method == 'POST':
+        caption = request.POST.get('caption')
+        image = request.FILES.get('image')
+
+        if not image:
+            messages.error(request, "Please select an image to upload.")
+            return redirect('create_post')
+
+        # Upload to S3
+        s3 = boto3.client(
+            's3',
+            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+            region_name=settings.AWS_S3_REGION_NAME
+        )
+
+        bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+        key = f"user_{request.user.id}/posts/{image.name}"
+
+        s3.upload_fileobj(
+            image,
+            bucket_name,
+            key,
+            ExtraArgs={
+                'ContentType': image.content_type,
+                'ACL': 'public-read'
+            }
+        )
+
+        # Save post in database
+        Post.objects.create(
+            user=request.user,
+            image_key=key,
+            caption=caption
+        )
+
+        messages.success(request, "Post created successfully!")
+        return redirect('my_posts')
+
+    return render(request, 'create_post.html')
+
+@login_required
+def delete_post(request, post_id):
+    try:
+        post = Post.objects.get(id=post_id, user=request.user)
+    except Post.DoesNotExist:
+        messages.error(request, "Post not found or you don’t have permission to delete it.")
+        return redirect('my_posts')
+
+    # Initialize S3 client
+    s3 = boto3.client(
+        's3',
+        aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+        aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+        region_name=settings.AWS_S3_REGION_NAME
+    )
+
+    # Delete from S3 if image exists
+    if post.image_key:
+        try:
+            s3.delete_object(Bucket=settings.AWS_STORAGE_BUCKET_NAME, Key=post.image_key)
+            print(f"Deleted from S3: {post.image_key}")
+        except Exception as e:
+            print(f"Failed to delete from S3: {e}")
+
+    # Delete the Post record
+    post.delete()
+    messages.success(request, "Post deleted successfully.")
+    return redirect('my_posts')
