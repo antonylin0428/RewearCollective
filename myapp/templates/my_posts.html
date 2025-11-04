@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Posts{% endblock %}
+
+{% block content %}
+<h2 style="text-align:center;">My Posts</h2>
+<hr>
+
+<p style="text-align:center; color:#555;">
+    Here you’ll see all posts you’ve created.
+</p>
+
+<!-- Placeholder for when no posts exist -->
+<div style="text-align:center; margin-top:2rem;">
+    <p style="color:#777;">You haven’t created any posts yet.</p>
+    <a href="#" 
+       style="background-color:#007bff; color:white; text-decoration:none;
+              padding:10px 15px; border-radius:5px; font-weight:bold;">
+        Create Your First Post
+    </a>
+</div>
+{% endblock %}

@@ -354,3 +354,12 @@ def upload_profile_img(request):
 
     messages.error(request, "No image file provided.")
     return redirect("profile")
+
+
+@login_required
+def feed(request):
+    return render(request, "feed.html")
+
+@login_required
+def my_posts(request):
+    return render(request, "my_posts.html")
