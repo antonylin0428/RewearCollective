@@ -118,6 +118,7 @@ def profile_settings(request):
         "profile_form": profile_form,
     })
 
+'''
 @login_required
 def profile_view(request):
     user = request.user
@@ -125,9 +126,56 @@ def profile_view(request):
         user.email = request.POST.get("email")
         user.first_name = request.POST.get("first_name")
         user.last_name = request.POST.get("last_name")
+        user.nickname = request.POST.get("nickname")
+        user.use_nickname = request.POST.get("use_nickname")
+
+        #logic for determining display name
+        if user.use_nickname and user.nickname:
+            user.display_name = user.nickname.strip()
+        else:
+            user.display_name = f"{request.user.first_name} {request.user.last_name}".strip()
+
         user.save()
-        return redirect("account_profile")  # reload page
+        #reload page
+        return redirect("account_profile")
     return render(request, "account/profile.html")
+'''
+
+@login_required
+def profile_view(request):
+    user = request.user
+    profile = user.userprofile     # ← THIS is the important part
+
+    if request.method == "POST":
+
+        # Update User fields
+        user.email = request.POST.get("email")
+        user.first_name = request.POST.get("first_name")
+        user.last_name = request.POST.get("last_name")
+        user.save()
+
+        # Update UserProfile fields
+        profile.nickname = request.POST.get("nickname")
+
+        # Convert checkbox to boolean
+        profile.use_nickname = True if request.POST.get("use_nickname") == "on" else False
+
+        # Compute display name
+        if profile.use_nickname and profile.nickname:
+            profile.display_name = profile.nickname.strip()
+        else:
+            profile.display_name = f"{user.first_name} {user.last_name}".strip()
+
+        # Save UserProfile
+        profile.save()
+
+        return redirect("account_profile")
+
+    return render(request, "account/profile.html", {
+        "user": user,
+        "profile": profile
+    })
+
 
 @login_required
 def upload_file(request):

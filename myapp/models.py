@@ -5,8 +5,11 @@ from django.conf import settings
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     role = models.CharField(max_length=50, default='User')
+    display_name = models.CharField(max_length=50, blank=True, null=True)
+    use_nickname = models.BooleanField(default=False)
+    nickname = models.CharField(max_length=50, blank=True, null=True)
 
-    #added logic for profile picture uploading 
+    #profile picture
     profile_img_key = models.CharField(max_length=255, blank=True)
 
     @property
@@ -20,6 +23,8 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return self.user.username
+    
+
 
 
 class Conversation(models.Model):

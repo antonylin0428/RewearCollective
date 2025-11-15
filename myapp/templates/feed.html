@@ -11,7 +11,7 @@
     <div style="display:flex; flex-direction:column; gap:1.5rem; margin-top:2rem;">
         {% for post in posts %}
             <div style="background:white; border-radius:10px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
-                <p><strong>{{ post.user.username }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</p>
+                <p><strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</p>
                 <img src="{{ post.image_url }}" alt="Post image"
                      style="width:100%; border-radius:10px; margin-top:0.5rem;">
                 {% if post.caption %}

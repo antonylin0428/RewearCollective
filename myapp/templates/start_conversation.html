@@ -7,7 +7,7 @@
   {% for user in users %}
     <li>
       <a href="{% url 'messages_thread' user.id %}">
-        {{ user.username }}
+        {{ user.userprofile.display_name }}
       </a>
     </li>
   {% empty %}

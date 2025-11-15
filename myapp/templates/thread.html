@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Chat with {{ other.username }}</h2>
+<h2>Chat with {{ other.userprofile.display_name }}</h2>
 <hr>
 
 <div style="border:1px solid #ccc; padding:10px; max-height:400px; overflow-y:auto;">
   {% for m in messages %}
     <div style="margin-bottom:8px;">
-      <strong>{{ m.sender.username }}:</strong>
+      <strong>{{ m.sender.userprofile.display_name }}:</strong>
       {{ m.body }}
       <small style="color:gray;">{{ m.created_at|date:"M d, H:i" }}</small>
     </div>
