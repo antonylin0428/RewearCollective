@@ -16,13 +16,12 @@ class UserForm(forms.ModelForm):
 class UserProfileForm(forms.ModelForm):
     class Meta:
         model = UserProfile
-        fields = [
-            "nickname",
-            "use_nickname",
-        ]
+        fields = [ "nickname", "use_nickname", "bio", "sustainability_interests",]
         widgets = {
             "nickname": forms.TextInput(attrs={"class": "form-control"}),
             "use_nickname": forms.CheckboxInput(),
+            "bio": forms.Textarea(attrs={"class": "form-control", "rows": 3}), 
+            "sustainability_interests": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
         }
 
 class DocumentForm(forms.ModelForm):
