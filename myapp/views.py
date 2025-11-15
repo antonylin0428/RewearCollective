@@ -125,8 +125,18 @@ def profile_view(request):
         user.email = request.POST.get("email")
         user.first_name = request.POST.get("first_name")
         user.last_name = request.POST.get("last_name")
+        user.nickname = request.POST.get("nickname")
+        user.use_nickname = request.POST.get("use_nickname")
+
+        #logic for determining display name
+        if user.use_nickname and user.nickname:
+            user.display_name = user.nickname.strip()
+        else:
+            user.display_name = f"{request.user.first_name} {request.user.last_name}".strip()
+
         user.save()
-        return redirect("account_profile")  # reload page
+        #reload page
+        return redirect("account_profile")
     return render(request, "account/profile.html")
 
 @login_required
