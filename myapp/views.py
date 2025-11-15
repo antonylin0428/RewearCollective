@@ -166,7 +166,9 @@ def profile_view(request):
         else:
             profile.display_name = f"{user.first_name} {user.last_name}".strip()
 
-        # Save UserProfile
+        #bio and sustainability interests
+        profile.bio = request.POST.get("bio")
+        profile.sustainability_interests = request.POST.get("sustainability_interests")
         profile.save()
 
         return redirect("account_profile")

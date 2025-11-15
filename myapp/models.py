@@ -12,6 +12,10 @@ class UserProfile(models.Model):
     #profile picture
     profile_img_key = models.CharField(max_length=255, blank=True)
 
+    #bio and sustainability interests
+    bio = models.TextField(blank=True, null=True)
+    sustainability_interests = models.TextField(blank=True, null=True)
+
     @property
     def profile_img_url(self):
         if not self.profile_img_key:
