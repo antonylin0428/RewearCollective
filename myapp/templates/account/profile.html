@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}User Profile{% endblock %}
+{% block title %}My Profile{% endblock %}
 
 {% block content %}
 <h2 style="text-align:center;">User Profile</h2>
@@ -44,7 +44,7 @@
 <hr>
 
 <!-- User Info -->
-<p><strong>Username:</strong> {{ user.username }}</p>
+<p><strong>Username:</strong> {{ user.userprofile.display_name }}</p>
 <p><strong>Email:</strong> {{ user.email }}</p>
 <p><strong>Role:</strong>
     {% if user.is_superuser %}
@@ -56,9 +56,9 @@
     {% endif %}
 </p>
 
-<!-- Update basic info -->
 <form method="post">
     {% csrf_token %}
+
     <label>Email:</label>
     <input type="email" name="email" value="{{ user.email }}">
 
@@ -68,10 +68,21 @@
     <label>Last name:</label>
     <input type="text" name="last_name" value="{{ user.last_name }}">
 
+    <hr>
+
+    <label for="id_nickname">Nickname:</label>
+    <input type="text" name="nickname" id="id_nickname" value="{{ profile.nickname }}">
+
+    <label for="id_use_nickname">
+        <input type="checkbox"
+               name="use_nickname"
+               id="id_use_nickname"
+               {% if profile.use_nickname %}checked{% endif %}>
+        Use my nickname instead of my real name
+    </label>
+
     <button type="submit" class="update-btn">Update</button>
 </form>
-
-<hr>
 
 <!-- Sign out -->
 <form action="{% url 'account_logout' %}" method="post">

@@ -7,6 +7,7 @@ class UserProfile(models.Model):
     role = models.CharField(max_length=50, default='User')
     display_name = models.CharField(max_length=50, blank=True, null=True)
     use_nickname = models.BooleanField(default=False)
+    nickname = models.CharField(max_length=50, blank=True, null=True)
 
     #profile picture
     profile_img_key = models.CharField(max_length=255, blank=True)

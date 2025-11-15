@@ -9,11 +9,11 @@
   {% for c in conversations %}
     <li style="margin-bottom: 1em;">
       <a href="{% url 'messages_thread' c.other.id %}">
-        <strong>Chat with {{ c.other.username }}</strong>
+        <strong>Chat with {{ c.other.userprofile.display_name }}</strong>
       </a><br>
       {% if c.last_message %}
         <small>
-          {{ c.last_message.sender.username }}:
+          {{ c.last_message.sender.userprofile.display_name }}:
           {{ c.last_message.body|truncatewords:8 }}
           ({{ c.last_message.created_at|date:"M d, H:i" }})
         </small>

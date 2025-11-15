@@ -20,7 +20,7 @@
         {% for post in posts %}
             <div style="background:white; border-radius:10px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1); position:relative;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <p><strong>{{ post.user.username }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</p>
+                    <p><strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</p>
 
                     <!-- Delete button -->
                     <form method="post" action="{% url 'delete_post' post.id %}" style="margin:0;">
