@@ -26,5 +26,7 @@ urlpatterns = [
     path("accounts/profile/", views.profile_settings, name="account_profile"),
     path("accounts/", include("allauth.urls")),
     path("", include("myapp.urls")),
-    path("", lambda request: redirect('account_login'))
+    path("", lambda request: redirect('account_login')),
+    path("users/", views.user_list, name="user_list"),
+    path("users/<int:user_id>/", views.user_profile_view, name="user_profile_view"),
 ]

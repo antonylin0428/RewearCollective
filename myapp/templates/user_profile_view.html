@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>{{ profile.display_name }}'s Profile</h2>
+
+{% if profile.profile_img_url %}
+    <img src="{{ profile.profile_img_url }}" 
+         style="width:120px;height:120px;border-radius:50%;object-fit:cover;">
+{% endif %}
+
+<p><strong>Name:</strong> {{ profile.display_name }}</p>
+<p><strong>Bio:</strong> {{ profile.bio }}</p>
+<p><strong>Sustainability Interests:</strong> {{ profile.sustainability_interests }}</p>
+
+{% endblock %}

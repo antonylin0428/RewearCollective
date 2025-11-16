@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>All Users</h2>
+
+<ul>
+    {% for user in users %}
+        <li>
+            <a href="{% url 'user_profile_view' user.id %}">
+                {{ user.userprofile.display_name }}
+            </a>
+        </li>
+    {% endfor %}
+</ul>
+
+{% endblock %}

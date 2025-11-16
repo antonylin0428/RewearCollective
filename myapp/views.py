@@ -485,3 +485,18 @@ def delete_post(request, post_id):
     post.delete()
     messages.success(request, "Post deleted successfully.")
     return redirect('my_posts')
+
+@login_required
+def user_list(request):
+    users = User.objects.exclude(id=request.user.id).select_related("userprofile")
+    return render(request, "user_list.html", {"users": users})
+
+@login_required
+def user_profile_view(request, user_id):
+    other_user = get_object_or_404(User, id=user_id)
+    profile = other_user.userprofile  # this exists because of your signal
+
+    return render(request, "user_profile_view.html", {
+        "other_user": other_user,
+        "profile": profile
+    })
