@@ -32,12 +32,32 @@
                         </button>
                     </form>
                 </div>
-
+                
+                {% if post.title %}
+                    <h3 style="margin-top:1rem; font-weight:bold;">{{ post.title }}</h3>
+                {% endif %}
+                
                 <img src="{{ post.image_url }}" alt="Post image"
                      style="width:100%; border-radius:10px; margin-top:0.5rem;">
 
                 {% if post.caption %}
                     <p style="margin-top:0.5rem;">{{ post.caption }}</p>
+                {% endif %}
+
+                {% if post.clothing_size %}
+                    <p><strong>Size:</strong> {{ post.clothing_size }}</p>
+                {% endif %}
+
+                {% if post.gender %}
+                    <p><strong>Gender:</strong> {{ post.gender }}</p>
+                {% endif %}
+
+                {% if post.condition %}
+                    <p><strong>Condition:</strong> {{ post.condition }}</p>
+                {% endif %}
+
+                {% if post.price %}
+                    <p><strong>Price:</strong> ${{ post.price }}</p>
                 {% endif %}
             </div>
         {% endfor %}

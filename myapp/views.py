@@ -407,22 +407,27 @@ def upload_profile_img(request):
 @login_required
 def feed(request):
     posts = Post.objects.all().order_by('-created_at')
-    return render(request, 'feed.html', {'posts': posts})
+    return render(request, 'feed.html', {'listings': posts})
 
 @login_required
 def my_posts(request):
     posts = Post.objects.filter(user=request.user).order_by('-created_at')
-    return render(request, 'my_posts.html', {'posts': posts})
+    return render(request, 'my_listings.html', {'listings': posts})
 
 @login_required
 def create_post(request):
     if request.method == 'POST':
         caption = request.POST.get('caption')
         image = request.FILES.get('image')
+        item = request.POST.get('item')
+        clothing_size = request.POST.get('clothing_size')
+        gender = request.POST.get('gender')
+        condition = request.POST.get('condition')
+        price = request.POST.get('price') or None
 
         if not image:
             messages.error(request, "Please select an image to upload.")
-            return redirect('create_post')
+            return redirect('create_listing')
 
         # Upload to S3
         s3 = boto3.client(
@@ -449,21 +454,26 @@ def create_post(request):
         Post.objects.create(
             user=request.user,
             image_key=key,
-            caption=caption
+            caption=caption,
+            item = item,
+            clothing_size=clothing_size,
+            gender=gender,
+            condition=condition,
+            price=price
         )
 
-        messages.success(request, "Post created successfully!")
-        return redirect('my_posts')
+        messages.success(request, "Listing created successfully!")
+        return redirect('my_listings')
 
-    return render(request, 'create_post.html')
+    return render(request, 'create_listing.html')
 
 @login_required
-def delete_post(request, post_id):
+def delete_listing(request, post_id):
     try:
         post = Post.objects.get(id=post_id, user=request.user)
     except Post.DoesNotExist:
         messages.error(request, "Post not found or you don’t have permission to delete it.")
-        return redirect('my_posts')
+        return redirect('my_listings')
 
     # Initialize S3 client
     s3 = boto3.client(
@@ -483,8 +493,8 @@ def delete_post(request, post_id):
 
     # Delete the Post record
     post.delete()
-    messages.success(request, "Post deleted successfully.")
-    return redirect('my_posts')
+    messages.success(request, "Listing deleted successfully.")
+    return redirect('my_listings')
 
 @login_required
 def user_list(request):

@@ -98,6 +98,12 @@ class Post(models.Model):
     caption = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    item = models.CharField(max_length=100, blank=True)
+    clothing_size = models.CharField(max_length=20, blank=True)
+    gender = models.CharField(max_length=20, blank=True)
+    condition = models.CharField(max_length=50, blank=True)
+    price = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+
     def image_url(self):
         return f"https://{settings.AWS_STORAGE_BUCKET_NAME}.s3.us-east-2.amazonaws.com/{self.image_key}"
 
