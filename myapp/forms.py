@@ -32,6 +32,6 @@ class DocumentForm(forms.ModelForm):
 class PostForm(forms.ModelForm):
     class Meta:
         model = Post
-        fields = ['caption', 'image', 'clothing_size', 'gender', 'condition', 'price']
+        fields = ['caption', 'image', 'item', 'clothing_size', 'gender', 'condition', 'price']
     
     image = forms.ImageField(required=True)

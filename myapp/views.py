@@ -38,20 +38,12 @@ def dashboard(request):
     """
     profile = UserProfile.objects.get(user=request.user)
     context = {
-        "profile": profile,            # access {{ profile.role }} in templates
-        "role": profile.role,          # access {{ role }} if you prefer
+        "profile": profile,           
+        "role": profile.role,        
     }
     return render(request, "dashboard.html", context)
 
 
-# @login_required
-# def profile_view(request):
-#     """
-#     A basic profile page for the logged-in user.
-#     Displays username, role, campus location, and bio.
-#     """
-#     profile = UserProfile.objects.get(user=request.user)
-#     return render(request, "profile.html", {"profile": profile})
 
 
 @login_required
@@ -65,7 +57,6 @@ def student_resources(request):
     if not ok:
         return redirect("dashboard")
 
-    # You can add forms or actions here later; for now it's a simple page.
     return render(request, "student_resources.html", {"profile": profile})
 
 
@@ -79,12 +70,10 @@ def admin_panel(request):
     if not ok:
         return redirect("dashboard")
 
-    # Simple stats: how many Students vs Admins
     total_users = User.objects.count()
     student_count = UserProfile.objects.filter(role="Student").count()
     admin_count = UserProfile.objects.filter(role="Admin").count()
 
-    # Recent signups (latest 10)
     recent_profiles = (
         UserProfile.objects
         .select_related("user")
@@ -118,33 +107,12 @@ def profile_settings(request):
         "profile_form": profile_form,
     })
 
-'''
-@login_required
-def profile_view(request):
-    user = request.user
-    if request.method == "POST":
-        user.email = request.POST.get("email")
-        user.first_name = request.POST.get("first_name")
-        user.last_name = request.POST.get("last_name")
-        user.nickname = request.POST.get("nickname")
-        user.use_nickname = request.POST.get("use_nickname")
 
-        #logic for determining display name
-        if user.use_nickname and user.nickname:
-            user.display_name = user.nickname.strip()
-        else:
-            user.display_name = f"{request.user.first_name} {request.user.last_name}".strip()
-
-        user.save()
-        #reload page
-        return redirect("account_profile")
-    return render(request, "account/profile.html")
-'''
 
 @login_required
 def profile_view(request):
     user = request.user
-    profile = user.userprofile     # ← THIS is the important part
+    profile = user.userprofile   
 
     if request.method == "POST":
 
@@ -196,7 +164,6 @@ def upload_file(request):
         bucket_name = settings.AWS_STORAGE_BUCKET_NAME
         content_type = my_file.content_type
 
-        # Example: user_5/filename.pdf
         upload_key = f"user_{request.user.id}/{my_file.name}"
 
         # Upload file
@@ -209,13 +176,11 @@ def upload_file(request):
                 'ACL': 'public-read'}
         )
 
-        # Construct file URL
         s3_url = f"https://{bucket_name}.s3.us-east-2.amazonaws.com/{upload_key}"
 
-        # Save to your Document model
         Document.objects.create(
             user=request.user,
-            file=upload_key  # just the S3 path, not the full URL
+            file=upload_key
         )   
 
         return render(request, 'upload_success.html', {'url': s3_url})
@@ -376,7 +341,6 @@ def upload_profile_img(request):
             try:
                 s3.delete_object(Bucket=bucket_name, Key=profile.profile_img_key)
             except Exception as e:
-                # Log or ignore; we don't want a failed delete to stop upload
                 print(f"Warning: could not delete old profile image: {e}")
 
         # Upload new file to S3
@@ -407,12 +371,12 @@ def upload_profile_img(request):
 @login_required
 def feed(request):
     posts = Post.objects.all().order_by('-created_at')
-    return render(request, 'feed.html', {'listings': posts})
+    return render(request, 'feed.html', {'posts': posts})
 
 @login_required
 def my_posts(request):
     posts = Post.objects.filter(user=request.user).order_by('-created_at')
-    return render(request, 'my_listings.html', {'listings': posts})
+    return render(request, 'my_posts.html', {'posts': posts})
 
 @login_required
 def create_post(request):
@@ -427,7 +391,7 @@ def create_post(request):
 
         if not image:
             messages.error(request, "Please select an image to upload.")
-            return redirect('create_listing')
+            return redirect('create_post')
 
         # Upload to S3
         s3 = boto3.client(
@@ -462,18 +426,18 @@ def create_post(request):
             price=price
         )
 
-        messages.success(request, "Listing created successfully!")
-        return redirect('my_listings')
+        messages.success(request, "Post created successfully!")
+        return redirect('my_posts')
 
-    return render(request, 'create_listing.html')
+    return render(request, 'create_post.html')
 
 @login_required
-def delete_listing(request, post_id):
+def delete_post(request, post_id):
     try:
         post = Post.objects.get(id=post_id, user=request.user)
     except Post.DoesNotExist:
         messages.error(request, "Post not found or you don’t have permission to delete it.")
-        return redirect('my_listings')
+        return redirect('my_posts')
 
     # Initialize S3 client
     s3 = boto3.client(
@@ -493,8 +457,8 @@ def delete_listing(request, post_id):
 
     # Delete the Post record
     post.delete()
-    messages.success(request, "Listing deleted successfully.")
-    return redirect('my_listings')
+    messages.success(request, "Post deleted successfully.")
+    return redirect('my_posts')
 
 @login_required
 def user_list(request):
@@ -504,7 +468,7 @@ def user_list(request):
 @login_required
 def user_profile_view(request, user_id):
     other_user = get_object_or_404(User, id=user_id)
-    profile = other_user.userprofile  # this exists because of your signal
+    profile = other_user.userprofile
 
     return render(request, "user_profile_view.html", {
         "other_user": other_user,
