@@ -31,10 +31,31 @@
                             Delete
                         </button>
                     </form>
+
+                    <!-- Toggle post -->
+                     <form action="{% url 'toggle_availability' post.id %}" method="POST" style="display:inline;">
+                        {% csrf_token %}
+                        {% if post.is_available %}
+                            <button type="submit" style="background:#dc3545;color:white;border:none;padding:5px 10px;border-radius:5px;">
+                                Mark as Unavailable
+                            </button>
+                        {% else %}
+                            <button type="submit" style="background:#28a745;color:white;border:none;padding:5px 10px;border-radius:5px;">
+                                Mark as Available
+                            </button>
+                        {% endif %}
+                    </form>
+
                 </div>
                 
                 {% if post.item %}
                     <h3 style="margin-top:1rem; font-weight:bold;">{{ post.item }}</h3>
+                {% endif %}
+
+                {% if post.is_available %}
+                    <span style="color:green; font-weight:bold;">Available</span>
+                {% else %}
+                    <span style="color:red; font-weight:bold;">Unavailable</span>
                 {% endif %}
                 
                 <img src="{{ post.image_url }}" alt="Post image"

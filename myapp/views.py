@@ -370,7 +370,7 @@ def upload_profile_img(request):
 
 @login_required
 def feed(request):
-    posts = Post.objects.all().order_by('-created_at')
+    posts = Post.objects.filter(is_available=True).order_by("-created_at")
     return render(request, 'feed.html', {'posts': posts})
 
 @login_required
@@ -491,3 +491,10 @@ def toggle_save_post(request, post_id):
 def saved_posts(request):
     posts = request.user.saved_posts.all().order_by("-created_at")
     return render(request, "saved_posts.html", {"posts": posts})
+
+@login_required
+def toggle_availability(request, post_id):
+    post = get_object_or_404(Post, id=post_id, user=request.user)
+    post.is_available = not post.is_available
+    post.save()
+    return redirect("my_posts")
