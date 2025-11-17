@@ -41,14 +41,29 @@
                 <!-- Save button -->
                 <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
                     {% csrf_token %}
-                    <button type="submit" style="background:none;border:none;color:#0066cc;cursor:pointer;">
+                    <button type="submit"
+                        style="
+                            {% if user in post.saved_by.all %}
+                                background:#28a745; 
+                            {% else %}
+                                background:#007bff;
+                            {% endif %}
+                            border:none;
+                            color:white;
+                            cursor:pointer;
+                            padding:6px 12px;
+                            border-radius:5px;
+                        "
+                    >
                         {% if user in post.saved_by.all %}
-                            ★ Saved ({{ post.num_saves }})
+                            ★ Saved
                         {% else %}
-                            ☆ Save for later ({{ post.num_saves }})
+                            ☆ Save for later
                         {% endif %}
-    </button>
-</form>
+                    </button>
+                </form>
+
+                <p>{{ post.num_saves }} students have saved this item</p>
             </div>
         {% endfor %}
     </div>

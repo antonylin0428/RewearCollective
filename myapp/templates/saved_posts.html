@@ -1,17 +1,23 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>Saved Posts</h2>
+<h2>Saved Items</h2>
 <hr>
 
 {% if posts %}
     {% for post in posts %}
         <div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px;">
             <p><strong>{{ post.user.userprofile.display_name }}</strong></p>
+            {% if post.is_available %}
+                <span style="color:green; font-weight:bold;">Available</span>
+            {% else %}
+                <span style="color:red; font-weight:bold;">Unavailable</span>
+            {% endif %}
             <img src="{{ post.image_url }}" style="max-width:100%;border-radius:8px;">
             <p>{{ post.caption }}</p>
 
             <p><strong>Item:</strong> {{ post.item }}</p>
+
             <p><strong>Size:</strong> {{ post.clothing_size }}</p>
             <p><strong>Gender:</strong> {{ post.gender }}</p>
             <p><strong>Condition:</strong> {{ post.condition }}</p>
