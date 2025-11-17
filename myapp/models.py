@@ -108,6 +108,8 @@ class Post(models.Model):
     saved_by = models.ManyToManyField(User, related_name="saved_posts", blank=True)
     def num_saves(self):
         return self.saved_by.count()
+
+    is_available = models.BooleanField(default=True)
     
     def image_url(self):
         return f"https://{settings.AWS_STORAGE_BUCKET_NAME}.s3.us-east-2.amazonaws.com/{self.image_key}"

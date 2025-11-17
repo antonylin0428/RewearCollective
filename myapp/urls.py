@@ -25,4 +25,6 @@ urlpatterns = [
     #save posts
     path("posts/<int:post_id>/save/", views.toggle_save_post, name="toggle_save_post"),
     path("saved-posts/", views.saved_posts, name="saved_posts"),
+
+    path("toggle-availability/<int:post_id>/", views.toggle_availability, name="toggle_availability"),
 ]
