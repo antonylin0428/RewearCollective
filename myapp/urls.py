@@ -22,4 +22,7 @@ urlpatterns = [
     path("create-post/", views.create_post, name="create_post"),
     path("delete-post/<int:post_id>/", views.delete_post, name="delete_post"),
 
+    #save posts
+    path("posts/<int:post_id>/save/", views.toggle_save_post, name="toggle_save_post"),
+    path("saved-posts/", views.saved_posts, name="saved_posts"),
 ]

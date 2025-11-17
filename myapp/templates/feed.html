@@ -37,6 +37,18 @@
                 {% if post.price %}
                     <p><strong>Price:</strong> ${{ post.price }}</p>
                 {% endif %}
+
+                <!-- Save button -->
+                <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" style="background:none;border:none;color:#0066cc;cursor:pointer;">
+                        {% if user in post.saved_by.all %}
+                            ★ Saved ({{ post.num_saves }})
+                        {% else %}
+                            ☆ Save for later ({{ post.num_saves }})
+                        {% endif %}
+    </button>
+</form>
             </div>
         {% endfor %}
     </div>
