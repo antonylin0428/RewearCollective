@@ -104,6 +104,11 @@ class Post(models.Model):
     condition = models.CharField(max_length=50, blank=True)
     price = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
 
+
+    saved_by = models.ManyToManyField(User, related_name="saved_posts", blank=True)
+    def num_saves(self):
+        return self.saved_by.count()
+    
     def image_url(self):
         return f"https://{settings.AWS_STORAGE_BUCKET_NAME}.s3.us-east-2.amazonaws.com/{self.image_key}"
 

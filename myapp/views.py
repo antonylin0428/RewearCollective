@@ -474,3 +474,20 @@ def user_profile_view(request, user_id):
         "other_user": other_user,
         "profile": profile
     })
+
+@login_required
+def toggle_save_post(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    user = request.user
+
+    if user in post.saved_by.all():
+        post.saved_by.remove(user)
+    else:
+        post.saved_by.add(user)
+
+    return redirect(request.META.get("HTTP_REFERER", "feed"))
+
+@login_required
+def saved_posts(request):
+    posts = request.user.saved_posts.all().order_by("-created_at")
+    return render(request, "saved_posts.html", {"posts": posts})

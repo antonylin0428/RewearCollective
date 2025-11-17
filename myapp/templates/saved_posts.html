@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Saved Posts</h2>
+<hr>
+
+{% if posts %}
+    {% for post in posts %}
+        <div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px;">
+            <p><strong>{{ post.user.userprofile.display_name }}</strong></p>
+            <img src="{{ post.image_url }}" style="max-width:100%;border-radius:8px;">
+            <p>{{ post.caption }}</p>
+
+            <p><strong>Item:</strong> {{ post.item }}</p>
+            <p><strong>Size:</strong> {{ post.clothing_size }}</p>
+            <p><strong>Gender:</strong> {{ post.gender }}</p>
+            <p><strong>Condition:</strong> {{ post.condition }}</p>
+            <p><strong>Price:</strong> ${{ post.price }}</p>
+
+            <p>{{ post.num_saves }} saved this</p>
+
+            <form action="{% url 'toggle_save_post' post.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit">Unsave</button>
+            </form>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>You have no saved posts.</p>
+{% endif %}
+
+{% endblock %}
