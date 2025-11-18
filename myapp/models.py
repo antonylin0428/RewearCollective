@@ -104,6 +104,7 @@ class Post(models.Model):
     condition = models.CharField(max_length=50, blank=True)
     price = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
 
+    pickup_address = models.CharField(max_length=255, blank=True)
 
     saved_by = models.ManyToManyField(User, related_name="saved_posts", blank=True)
     def num_saves(self):

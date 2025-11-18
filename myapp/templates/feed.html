@@ -38,6 +38,10 @@
                     <p><strong>Price:</strong> ${{ post.price }}</p>
                 {% endif %}
 
+                {% if post.pickup_address %}
+                    <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
+                {% endif %}
+
                 <!-- Save button -->
                 <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
                     {% csrf_token %}

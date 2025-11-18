@@ -390,6 +390,7 @@ def create_post(request):
         gender = request.POST.get('gender')
         condition = request.POST.get('condition')
         price = request.POST.get('price') or None
+        pickup_address = request.POST.get('pickup_address', '').strip()
 
         if not image:
             messages.error(request, "Please select an image to upload.")
@@ -425,7 +426,8 @@ def create_post(request):
             clothing_size=clothing_size,
             gender=gender,
             condition=condition,
-            price=price
+            price=price,
+            pickup_address=pickup_address
         )
 
         messages.success(request, "Post created successfully!")
