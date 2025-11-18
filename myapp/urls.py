@@ -25,6 +25,13 @@ urlpatterns = [
     #save posts
     path("posts/<int:post_id>/save/", views.toggle_save_post, name="toggle_save_post"),
     path("saved-posts/", views.saved_posts, name="saved_posts"),
+    path("posts/<int:post_id>/", views.view_post, name="view_post"),
 
     path("toggle-availability/<int:post_id>/", views.toggle_availability, name="toggle_availability"),
+
+    #borrow
+    path("borrow/<int:post_id>/", views.borrow_item, name="borrow_item"),
+    path("borrow/approve/<int:req_id>/", views.approve_borrow, name="approve_borrow"),
+    path("borrow/deny/<int:req_id>/", views.deny_borrow, name="deny_borrow"),
+
 ]

@@ -3,11 +3,11 @@
 <h2>Chat with {{ other.userprofile.display_name }}</h2>
 <hr>
 
-<div style="border:1px solid #ccc; padding:10px; max-height:400px; overflow-y:auto;">
+<div id="chat-box" style="border:1px solid #ccc; padding:10px; max-height:400px; overflow-y:auto;">
   {% for m in messages %}
     <div style="margin-bottom:8px;">
       <strong>{{ m.sender.userprofile.display_name }}:</strong>
-      {{ m.body }}
+      {{ m.body|safe }}
       <small style="color:gray;">{{ m.created_at|date:"M d, H:i" }}</small>
     </div>
   {% empty %}
@@ -22,4 +22,16 @@
 </form>
 
 <p><a href="{% url 'messages_conversations' %}">← Back to all conversations</a></p>
+
+<script>
+  //hide any borrow action buttons unless the current user is the item owner.
+  document.addEventListener('DOMContentLoaded', function () {
+    var myId = '{{ request.user.id }}';
+    document.querySelectorAll('[data-owner]').forEach(function (el) {
+      if (el.getAttribute('data-owner') !== myId) {
+        el.style.display = 'none';
+      }
+    });
+  });
+</script>
 {% endblock %}

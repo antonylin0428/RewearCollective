@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>{{ post.item|default:"Item" }}</h2>
+  <img src="{{ post.image_url }}" alt="" style="max-width:300px">
+  <p>{{ post.caption }}</p>
+  <p><strong>Price:</strong> {{ post.price }}</p>
+  <p><strong>Size:</strong> {{ post.clothing_size }}</p>
+  <p><strong>Condition:</strong> {{ post.condition }}</p>
+  <p><strong>Owner:</strong> {{ post.user.userprofile.display_name }}</p>
+{% endblock %}

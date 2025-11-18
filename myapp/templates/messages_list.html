@@ -14,7 +14,7 @@
       {% if c.last_message %}
         <small>
           {{ c.last_message.sender.userprofile.display_name }}:
-          {{ c.last_message.body|truncatewords:8 }}
+          {{ c.last_message.body|truncatewords:8 |safe}}
           ({{ c.last_message.created_at|date:"M d, H:i" }})
         </small>
       {% else %}
