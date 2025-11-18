@@ -120,9 +120,10 @@ class Post(models.Model):
 
 class BorrowRequest(models.Model):
     class Status(models.TextChoices):
-        PENDING  = "P", "Pending"
-        APPROVED = "A", "Approved"
-        DENIED   = "D", "Denied"
+        PENDING  = "PENDING", "Pending"
+        APPROVED = "APPROVED", "Approved"
+        DENIED   = "DENIED", "Denied"
+
 
     post = models.ForeignKey("Post", on_delete=models.CASCADE, related_name="borrow_requests")
     requester = models.ForeignKey(User, on_delete=models.CASCADE, related_name="borrow_requests_made")
