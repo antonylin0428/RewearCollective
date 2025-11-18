@@ -6,8 +6,8 @@ from django.http import HttpResponseBadRequest, HttpResponseForbidden
 from django.db import models
 from django.db.models import Q
 
-from .models import UserProfile, Conversation, Message, Post, Document
-from .forms import UserProfileForm, DocumentForm, PostForm
+from .models import UserProfile, Conversation, Message, Post, Document, BorrowRequest
+from .forms import UserProfileForm, BorrowRequestForm
 from allauth.account.forms import AddEmailForm
 import boto3
 from django.conf import settings
@@ -498,3 +498,98 @@ def toggle_availability(request, post_id):
     post.is_available = not post.is_available
     post.save()
     return redirect("my_posts")
+
+@login_required
+def borrow_item(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+
+    if request.user == post.user:
+        messages.error(request, "You cannot borrow your own item.")
+        return redirect("feed")
+
+    if request.method == "POST":
+        form = BorrowRequestForm(request.POST)
+        if form.is_valid():
+            borrow_request = BorrowRequest.objects.create(
+                post=post,
+                borrower=request.user,
+                owner=post.user,
+                when_needed=form.cleaned_data["when_needed"],
+                duration=form.cleaned_data["duration"],
+                price_offer=form.cleaned_data["price_offer"],
+                message=form.cleaned_data["message"]
+            )
+
+            convo = Conversation.get_or_create_between(request.user, post.user)
+
+            #create a message in the conversation
+            Message.objects.create(
+                conversation=convo,
+                sender=request.user,
+                recipient=post.user,
+                body=(
+                    f"Borrow Request for '{post.item}'\n\n"
+                    f"When Needed: {borrow_request.when_needed}\n"
+                    f"Duration: {borrow_request.duration}\n"
+                    f"Price Offer: ${borrow_request.price_offer}\n"
+                    f"Message: {borrow_request.message}\n\n"
+                    f"View borrower profile: /user/{request.user.id}/\n"
+                    f"View post: /post/{post.id}/\n\n"
+                    f"Approve: /borrow/approve/{borrow_request.id}/\n"
+                    f"Deny: /borrow/deny/{borrow_request.id}/"
+                ),
+            )
+
+            messages.success(request, "Borrow request sent to the owner.")
+            return redirect("messages_conversations")
+    else:
+        form = BorrowRequestForm()
+
+    return render(request, "borrow_form.html", {"form": form, "post": post})
+
+
+@login_required
+def deny_borrow(request, req_id):
+    req = get_object_or_404(BorrowRequest, id=req_id)
+
+    if request.user != req.owner:
+        return HttpResponseForbidden()
+
+    req.is_denied = True
+    req.save()
+
+    convo = Conversation.get_or_create_between(req.owner, req.borrower)
+
+    Message.objects.create(
+        conversation=convo,
+        sender=req.owner,
+        recipient=req.borrower,
+        body="Your request has been declined.",
+    )
+
+    return redirect("messages_thread", user_id=req.borrower.id)
+
+@login_required
+def approve_borrow(request, req_id):
+    req = get_object_or_404(BorrowRequest, id=req_id)
+
+    if request.user != req.owner:
+        return HttpResponseForbidden()
+
+    req.is_approved = True
+    req.save()
+
+    #mark item unavailable
+    req.post.is_available = False
+    req.post.save()
+
+    convo = Conversation.get_or_create_between(req.owner, req.borrower)
+
+    Message.objects.create(
+        conversation=convo,
+        sender=req.owner,
+        recipient=req.borrower,
+        body="Request Accepted. Coordinate lending in this conversation.",
+    )
+
+    return redirect("messages_thread", user_id=req.borrower.id)

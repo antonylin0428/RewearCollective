@@ -35,3 +35,9 @@ class PostForm(forms.ModelForm):
         fields = ['caption', 'image', 'item', 'clothing_size', 'gender', 'condition', 'price']
     
     image = forms.ImageField(required=True)
+
+class BorrowRequestForm(forms.Form):
+    when_needed = forms.CharField(max_length=100)
+    duration = forms.CharField(max_length=100)
+    price_offer = forms.DecimalField(max_digits=8, decimal_places=2)
+    message = forms.CharField(widget=forms.Textarea)

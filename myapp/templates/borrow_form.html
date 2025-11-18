@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Borrow "{{ post.item }}"</h2>
+<form method="POST">
+    {% csrf_token %}
+    <label>When do you need it?</label>
+    {{ form.when_needed }}
+
+    <label>How long do you need it?</label>
+    {{ form.duration }}
+
+    <label>How much are you willing to pay?</label>
+    {{ form.price_offer }}
+
+    <label>Message to the seller</label>
+    {{ form.message }}
+
+    <button type="submit"
+        style="background:#ff9800;color:white;border:none;padding:8px 16px;margin-top:1rem;border-radius:5px;">
+        Send Request
+    </button>
+</form>
+{% endblock %}
