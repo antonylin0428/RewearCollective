@@ -80,6 +80,10 @@
                 {% if post.price %}
                     <p><strong>Price:</strong> ${{ post.price }}</p>
                 {% endif %}
+                
+                {% if post.pickup_address %}
+                    <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
+                {% endif %}
             </div>
         {% endfor %}
     </div>
