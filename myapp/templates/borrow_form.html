@@ -1,23 +1,38 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Borrow "{{ post.item }}"</h2>
-<form method="POST">
-    {% csrf_token %}
-    <label>When do you need it?</label>
-    {{ form.when_needed }}
+<h2>Borrow {{ post.item|default:"this item" }}</h2>
+<p style="color:#666; margin-top:-4px;">Owner: {{ post.user.userprofile.display_name }}</p>
+<hr>
 
-    <label>How long do you need it?</label>
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <p>
+    <label for="{{ form.need_by.id_for_label }}"><strong>{{ form.need_by.label }}</strong></label><br>
+    {{ form.need_by }}
+    {% if form.need_by.errors %}<br><small style="color:#c00;">{{ form.need_by.errors|join:", " }}</small>{% endif %}
+  </p>
+
+  <p>
+    <label for="{{ form.duration.id_for_label }}"><strong>{{ form.duration.label }}</strong></label><br>
     {{ form.duration }}
+    {% if form.duration.errors %}<br><small style="color:#c00;">{{ form.duration.errors|join:", " }}</small>{% endif %}
+  </p>
 
-    <label>How much are you willing to pay?</label>
-    {{ form.price_offer }}
+  <p>
+    <label for="{{ form.price.id_for_label }}"><strong>{{ form.price.label }}</strong></label><br>
+    {{ form.price }}
+    {% if form.price.errors %}<br><small style="color:#c00;">{{ form.price.errors|join:", " }}</small>{% endif %}
+  </p>
 
-    <label>Message to the seller</label>
+  <p>
+    <label for="{{ form.message.id_for_label }}"><strong>{{ form.message.label }}</strong></label><br>
     {{ form.message }}
+    {% if form.message.errors %}<br><small style="color:#c00;">{{ form.message.errors|join:", " }}</small>{% endif %}
+  </p>
 
-    <button type="submit"
-        style="background:#ff9800;color:white;border:none;padding:8px 16px;margin-top:1rem;border-radius:5px;">
-        Send Request
-    </button>
+  <button type="submit" style="padding:10px 15px;background:#ffae00;color:white;border:none;border-radius:8px;cursor:pointer;">
+    Send Borrow Request
+  </button>
 </form>
 {% endblock %}

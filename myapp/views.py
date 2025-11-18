@@ -3,8 +3,10 @@ from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User
 from django.http import HttpResponseBadRequest, HttpResponseForbidden
-from django.db import models
+from django.db import transaction
 from django.db.models import Q
+from django.urls import reverse
+from django.utils.html import escape
 
 from .models import UserProfile, Conversation, Message, Post, Document, BorrowRequest
 from .forms import UserProfileForm, BorrowRequestForm
@@ -461,6 +463,12 @@ def delete_post(request, post_id):
     return redirect('my_posts')
 
 @login_required
+def view_post(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    return render(request, "post_detail.html", {"post": post})
+
+
+@login_required
 def user_list(request):
     users = User.objects.exclude(id=request.user.id).select_related("userprofile")
     return render(request, "user_list.html", {"users": users})
@@ -502,46 +510,72 @@ def toggle_availability(request, post_id):
 @login_required
 def borrow_item(request, post_id):
     post = get_object_or_404(Post, id=post_id)
-
-    if request.user == post.user:
-        messages.error(request, "You cannot borrow your own item.")
+    if post.user == request.user:
+        messages.error(request, "You can’t borrow your own item.")
         return redirect("feed")
 
     if request.method == "POST":
         form = BorrowRequestForm(request.POST)
         if form.is_valid():
-            borrow_request = BorrowRequest.objects.create(
+            br = BorrowRequest.objects.create(
                 post=post,
-                borrower=request.user,
-                owner=post.user,
-                when_needed=form.cleaned_data["when_needed"],
+                requester=request.user,
+                need_by=form.cleaned_data["need_by"],
                 duration=form.cleaned_data["duration"],
-                price_offer=form.cleaned_data["price_offer"],
-                message=form.cleaned_data["message"]
+                price=form.cleaned_data["price"],
+                message_text=form.cleaned_data["message"],
             )
 
             convo = Conversation.get_or_create_between(request.user, post.user)
 
-            #create a message in the conversation
+            accept_url = request.build_absolute_uri(
+                reverse("approve_borrow", args=[br.id])
+            )
+            deny_url = request.build_absolute_uri(
+                reverse("deny_borrow", args=[br.id])
+            )
+            post_url = request.build_absolute_uri(
+                reverse("view_post", args=[post.id])
+            )
+            profile_url = request.build_absolute_uri(
+                reverse("user_profile_view", args=[request.user.id])
+            )
+
+            details_html = f"""
+                <p>{request.user.userprofile.display_name} wants to borrow your clothes</p>
+                <p><a href="{post_url}">View Item</a> • <a href="{profile_url}">View Borrower</a></p>
+                <p>Need By:</strong> {br.need_by}</p>
+                <p>Duration:</strong> {br.duration}</p>
+                <p>Offer:</strong> ${br.price}</p>
+                <p>Message:</strong> {br.message_text}</p>
+            """
+
+            buttons_html = f"""
+                <div class="borrow-action-buttons" data-owner="{post.user_id}">
+                    <a href="{accept_url}"
+                    style="padding:10px 15px;background:#28a745;color:white;border-radius:8px;
+                            text-decoration:none;font-weight:bold;display:inline-block;margin-right:8px;">
+                    ✔ Accept
+                    </a>
+                    <a href="{deny_url}"
+                    style="padding:10px 15px;background:#dc3545;color:white;border-radius:8px;
+                            text-decoration:none;font-weight:bold;display:inline-block;">
+                    ✘ Deny
+                    </a>
+                </div>
+            """
+
+            msg_html = details_html + "<hr>" + buttons_html
+
+
             Message.objects.create(
                 conversation=convo,
                 sender=request.user,
                 recipient=post.user,
-                body=(
-                    f"Borrow Request for '{post.item}'\n\n"
-                    f"When Needed: {borrow_request.when_needed}\n"
-                    f"Duration: {borrow_request.duration}\n"
-                    f"Price Offer: ${borrow_request.price_offer}\n"
-                    f"Message: {borrow_request.message}\n\n"
-                    f"View borrower profile: /user/{request.user.id}/\n"
-                    f"View post: /post/{post.id}/\n\n"
-                    f"Approve: /borrow/approve/{borrow_request.id}/\n"
-                    f"Deny: /borrow/deny/{borrow_request.id}/"
-                ),
+                body=msg_html
             )
-
-            messages.success(request, "Borrow request sent to the owner.")
-            return redirect("messages_conversations")
+            messages.success(request, "Borrow request sent.")
+            return redirect("messages_thread", user_id=post.user.id)
     else:
         form = BorrowRequestForm()
 
@@ -549,47 +583,51 @@ def borrow_item(request, post_id):
 
 
 @login_required
-def deny_borrow(request, req_id):
-    req = get_object_or_404(BorrowRequest, id=req_id)
+def approve_borrow(request, req_id):
+    br = get_object_or_404(BorrowRequest, id=req_id)
+    #only the post owner can approve
+    if request.user != br.post.user:
+        return HttpResponseForbidden("You can’t approve this request.")
 
-    if request.user != req.owner:
-        return HttpResponseForbidden()
+    with transaction.atomic():
+        # flip availability if the field exists and it’s still available
+        if getattr(br.post, "is_available", None) is not None:
+            br.post.is_available = False
+            br.post.save(update_fields=["is_available"])
+        # mark request approved
+        br.status = "APPROVED"
+        br.save(update_fields=["status"])
 
-    req.is_denied = True
-    req.save()
+        # notify borrower in the existing conversation
+        convo = Conversation.get_or_create_between(request.user, br.requester)
+        Message.objects.create(
+            conversation=convo,
+            sender=request.user,
+            recipient=br.requester,
+            body="Offer Accepted"
+        )
 
-    convo = Conversation.get_or_create_between(req.owner, req.borrower)
+    messages.success(request, "Request approved and item marked unavailable.")
+    return redirect("messages_thread", user_id=br.requester.id)
 
-    Message.objects.create(
-        conversation=convo,
-        sender=req.owner,
-        recipient=req.borrower,
-        body="Your request has been declined.",
-    )
-
-    return redirect("messages_thread", user_id=req.borrower.id)
 
 @login_required
-def approve_borrow(request, req_id):
-    req = get_object_or_404(BorrowRequest, id=req_id)
+def deny_borrow(request, req_id):
+    br = get_object_or_404(BorrowRequest, id=req_id)
+    if request.user != br.post.user:
+        return HttpResponseForbidden("You can’t deny this request.")
 
-    if request.user != req.owner:
-        return HttpResponseForbidden()
+    with transaction.atomic():
+        br.status = "DENIED"
+        br.save(update_fields=["status"])
 
-    req.is_approved = True
-    req.save()
+        convo = Conversation.get_or_create_between(request.user, br.requester)
+        Message.objects.create(
+            conversation=convo,
+            sender=request.user,
+            recipient=br.requester,
+            body="Offer declined"
+        )
 
-    #mark item unavailable
-    req.post.is_available = False
-    req.post.save()
-
-    convo = Conversation.get_or_create_between(req.owner, req.borrower)
-
-    Message.objects.create(
-        conversation=convo,
-        sender=req.owner,
-        recipient=req.borrower,
-        body="Request Accepted. Coordinate lending in this conversation.",
-    )
-
-    return redirect("messages_thread", user_id=req.borrower.id)
+    messages.info(request, "Request denied.")
+    return redirect("messages_thread", user_id=br.requester.id)

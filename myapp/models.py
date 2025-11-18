@@ -118,18 +118,21 @@ class Post(models.Model):
         return f"{self.user.username} - {self.caption[:30]}"
 
 class BorrowRequest(models.Model):
-    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="borrow_requests")
-    borrower = models.ForeignKey(User, on_delete=models.CASCADE, related_name="borrowed_requests")
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="received_borrow_requests")
+    class Status(models.TextChoices):
+        PENDING  = "P", "Pending"
+        APPROVED = "A", "Approved"
+        DENIED   = "D", "Denied"
 
-    when_needed = models.CharField(max_length=100)
-    duration = models.CharField(max_length=100)
-    price_offer = models.DecimalField(max_digits=8, decimal_places=2)
-    message = models.TextField()
+    post = models.ForeignKey("Post", on_delete=models.CASCADE, related_name="borrow_requests")
+    requester = models.ForeignKey(User, on_delete=models.CASCADE, related_name="borrow_requests_made")
 
+    need_by  = models.DateField()     
+    duration = models.CharField(max_length=50)
+    price = models.DecimalField(max_digits=8, decimal_places=2)
+    message_text = models.TextField(blank=True)
+
+    status = models.CharField(max_length=1, choices=Status.choices, default=Status.PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
-    is_approved = models.BooleanField(default=False)
-    is_denied = models.BooleanField(default=False)
 
     def __str__(self):
-        return f"BorrowRequest by {self.borrower.username} for {self.post.id}"
+        return f"{self.requester} → {self.post} [{self.get_status_display()}]"
