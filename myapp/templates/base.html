@@ -58,14 +58,6 @@
       padding: 32px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
     }
-
-    .eco-accent {
-      width: 70px;
-      height: 4px;
-      background: #66bb6a;
-      border-radius: 2px;
-      margin-bottom: 20px;
-    }
   </style>
 
 </head>
@@ -77,6 +69,7 @@
     <a href="{% url 'feed' %}">Feed</a>
     <a href="{% url 'my_posts' %}">My Posts</a>
     <a href="{% url 'saved_posts' %}">Saved Posts</a>
+    <a href="{% url 'search_posts' %}">Search</a>
     <a href="{% url 'messages_conversations' %}">Messages</a>
     <a href="{% url 'user_list' %}">Browse Users</a>
     <a href="{% url 'profile' %}">My Profile</a>
@@ -84,7 +77,6 @@
 
   <!-- Content Container -->
   <div class="content">
-    <div class="eco-accent"></div>
     {% block content %}
     {% endblock %}
   </div>

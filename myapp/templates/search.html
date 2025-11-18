@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Search{% endblock %}
+
+{% block content %}
+<h2 style="text-align:center;">Search Posts</h2>
+<hr>
+
+<form method="get" style="max-width:900px;margin:1rem auto 2rem auto;
+                          display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end;">
+  <!-- Search box -->
+  <div style="flex:2;min-width:200px;">
+    <label for="id_q" style="font-weight:bold;font-size:0.85rem;">Search</label><br>
+    <input type="text" id="id_q" name="q"
+           value="{{ search_query|default:'' }}"
+           placeholder="Search item, caption, or pickup location"
+           style="width:100%;padding:6px 8px;border-radius:6px;border:1px solid #ccc;">
+  </div>
+
+  <!-- Size -->
+  <div style="flex:1;min-width:120px;">
+    <label style="font-weight:bold;font-size:0.85rem;">Size</label><br>
+    <select name="size" style="width:100%;padding:6px 8px;border-radius:6px;border:1px solid #ccc;">
+      <option value="">Any</option>
+      <option value="XS" {% if size_filter == 'XS' %}selected{% endif %}>XS</option>
+      <option value="S"  {% if size_filter == 'S'  %}selected{% endif %}>S</option>
+      <option value="M"  {% if size_filter == 'M'  %}selected{% endif %}>M</option>
+      <option value="L"  {% if size_filter == 'L'  %}selected{% endif %}>L</option>
+      <option value="XL" {% if size_filter == 'XL' %}selected{% endif %}>XL</option>
+    </select>
+  </div>
+
+  <!-- Gender -->
+  <div style="flex:1;min-width:140px;">
+    <label style="font-weight:bold;font-size:0.85rem;">Gender</label><br>
+    <select name="gender" style="width:100%;padding:6px 8px;border-radius:6px;border:1px solid:#ccc;">
+      <option value="">Any</option>
+      <option value="Men"    {% if gender_filter == 'Men' %}selected{% endif %}>Men</option>
+      <option value="Women"  {% if gender_filter == 'Women' %}selected{% endif %}>Women</option>
+      <option value="Unisex" {% if gender_filter == 'Unisex' %}selected{% endif %}>Unisex</option>
+    </select>
+  </div>
+
+  <!-- Condition -->
+  <div style="flex:1;min-width:160px;">
+    <label style="font-weight:bold;font-size:0.85rem;">Condition</label><br>
+    <select name="condition" style="width:100%;padding:6px 8px;border-radius:6px;border:1px solid:#ccc;">
+      <option value="">Any</option>
+      <option value="Like New"     {% if cond_filter == 'Like New' %}selected{% endif %}>Like New</option>
+      <option value="Fair"         {% if cond_filter == 'Fair' %}selected{% endif %}>Fair</option>
+      <option value="Used"         {% if cond_filter == 'Used' %}selected{% endif %}>Used</option>
+      <option value="Heavily Used" {% if cond_filter == 'Heavily Used' %}selected{% endif %}>Heavily Used</option>
+    </select>
+  </div>
+
+  <!-- Price range -->
+  <div style="display: flex; gap: 20px; align-items: flex-end; margin-top: 1rem;">
+    
+    <!-- Min price -->
+    <div style="flex: 1;">
+        <label><strong>Min price</strong></label>
+        <input type="number" name="min_price" value="{{ min_price }}" 
+               style="width:100%; padding:8px; border-radius:5px; border:1px solid #ccc;">
+    </div>
+
+    <!-- Max price -->
+    <div style="flex: 1;">
+        <label><strong>Max price</strong></label>
+        <input type="number" name="max_price" value="{{ max_price }}"
+               style="width:100%; padding:8px; border-radius:5px; border:1px solid #ccc;">
+    </div>
+</div>
+
+
+  <!-- Availability -->
+  <div style="flex:0 0 auto;min-width:140px;">
+    <label style="font-weight:bold;font-size:0.85rem;">&nbsp;</label><br>
+    <label style="font-size:0.85rem;">
+      <input type="checkbox" name="available"
+             {% if available_only == 'on' %}checked{% endif %}>
+      Available only
+    </label>
+  </div>
+
+  <!-- Submit / Clear -->
+  <div style="flex:0 0 auto;min-width:120px;">
+    <button type="submit"
+            style="background:#007bff;color:white;border:none;border-radius:6px;
+                   padding:8px 14px;cursor:pointer;font-weight:bold;margin-right:4px;">
+      Filter
+    </button>
+    <a href="{% url 'search_posts' %}"
+       style="font-size:0.85rem;color:#555;text-decoration:none;">
+      Clear
+    </a>
+  </div>
+</form>
+
+{% if posts %}
+    <div style="display:flex; flex-direction:column; gap:1.5rem; margin-top:1rem;">
+        {% for post in posts %}
+            <div style="background:white; border-radius:10px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+                <p><strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</p>
+                {% if post.item %}
+                    <h3 style="margin-top:1rem; font-weight:bold;">{{ post.item }}</h3>
+                {% endif %}
+
+                <img src="{{ post.image_url }}" alt="Post image"
+                     style="width:100%; border-radius:10px; margin-top:0.5rem;">
+
+                {% if post.caption %}
+                    <p style="margin-top:0.5rem;">{{ post.caption }}</p>
+                {% endif %}
+
+                {% if post.clothing_size %}
+                    <p><strong>Size:</strong> {{ post.clothing_size }}</p>
+                {% endif %}
+
+                {% if post.gender %}
+                    <p><strong>Gender:</strong> {{ post.gender }}</p>
+                {% endif %}
+
+                {% if post.condition %}
+                    <p><strong>Condition:</strong> {{ post.condition }}</p>
+                {% endif %}
+
+                {% if post.price %}
+                    <p><strong>Price:</strong> ${{ post.price }}</p>
+                {% endif %}
+
+                {% if post.pickup_address %}
+                    <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p style="text-align:center; color:#555;">No posts match your search yet.</p>
+{% endif %}
+
+{% endblock %}

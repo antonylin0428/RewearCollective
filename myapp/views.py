@@ -633,3 +633,56 @@ def deny_borrow(request, req_id):
 
     messages.info(request, "Request denied.")
     return redirect("messages_thread", user_id=br.requester.id)
+
+@login_required
+def search_posts(request):
+    #read query parameters from the URL
+    search_query   = request.GET.get('q', '').strip()
+    size_filter    = request.GET.get('size', '')
+    gender_filter  = request.GET.get('gender', '')
+    cond_filter    = request.GET.get('condition', '')
+    min_price      = request.GET.get('min_price', '')
+    max_price      = request.GET.get('max_price', '')
+    available_only = request.GET.get('available', '')  # "on" when checkbox checked
+
+    #start with all posts
+    posts = Post.objects.all().order_by('-created_at')
+
+    #free-text search (item, caption, pickup address)
+    if search_query:
+        posts = posts.filter(
+            Q(item__icontains=search_query) |
+            Q(caption__icontains=search_query) |
+            Q(pickup_address__icontains=search_query)
+        )
+
+    #filters
+    if size_filter:
+        posts = posts.filter(clothing_size=size_filter)
+
+    if gender_filter:
+        posts = posts.filter(gender=gender_filter)
+
+    if cond_filter:
+        posts = posts.filter(condition=cond_filter)
+
+    if min_price:
+        posts = posts.filter(price__gte=min_price)
+
+    if max_price:
+        posts = posts.filter(price__lte=max_price)
+
+    if available_only == 'on':
+        posts = posts.filter(is_available=True)
+
+    context = {
+        'posts': posts,
+        'search_query': search_query,
+        'size_filter': size_filter,
+        'gender_filter': gender_filter,
+        'cond_filter': cond_filter,
+        'min_price': min_price,
+        'max_price': max_price,
+        'available_only': available_only,
+    }
+    return render(request, 'search.html', context)
