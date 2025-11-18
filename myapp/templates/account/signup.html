@@ -188,6 +188,16 @@
       {% csrf_token %}
 
       <div class="auth-row">
+        <label class="auth-label" for="{{ form.first_name.id_for_label }}">First name</label>
+        {{ form.first_name }}
+      </div>
+
+      <div class="auth-row">
+        <label class="auth-label" for="{{ form.last_name.id_for_label }}">Last name</label>
+        {{ form.last_name }}
+      </div>
+
+      <div class="auth-row">
         <label class="auth-label" for="id_email">Email (optional)</label>
         {{ form.email }}
       </div>

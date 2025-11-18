@@ -17,6 +17,10 @@ ALLOWED_HOSTS = [
     "swe-project-b01-9d470f107a3e.herokuapp.com",
 ]
 
+ACCOUNT_FORMS = {
+    "signup": "myapp.forms.CustomSignupForm", 
+}
+
 INSTALLED_APPS = [
     "myapp.apps.MyappConfig",
     "django.contrib.admin",
