@@ -597,7 +597,7 @@ def approve_borrow(request, req_id):
             br.post.is_available = False
             br.post.save(update_fields=["is_available"])
         # mark request approved
-        br.status = "APPROVED"
+        br.status = BorrowRequest.Status.APPROVED
         br.save(update_fields=["status"])
 
         # notify borrower in the existing conversation
@@ -620,7 +620,7 @@ def deny_borrow(request, req_id):
         return HttpResponseForbidden("You can’t deny this request.")
 
     with transaction.atomic():
-        br.status = "DENIED"
+        br.status = BorrowRequest.Status.DENIED
         br.save(update_fields=["status"])
 
         convo = Conversation.get_or_create_between(request.user, br.requester)

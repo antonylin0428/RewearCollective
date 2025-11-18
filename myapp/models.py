@@ -124,17 +124,18 @@ class BorrowRequest(models.Model):
         APPROVED = "APPROVED", "Approved"
         DENIED   = "DENIED", "Denied"
 
-
     post = models.ForeignKey("Post", on_delete=models.CASCADE, related_name="borrow_requests")
     requester = models.ForeignKey(User, on_delete=models.CASCADE, related_name="borrow_requests_made")
 
-    need_by  = models.DateField()     
+    need_by  = models.DateField()
     duration = models.CharField(max_length=50)
     price = models.DecimalField(max_digits=8, decimal_places=2)
     message_text = models.TextField(blank=True)
 
-    status = models.CharField(max_length=1, choices=Status.choices, default=Status.PENDING)
+    # IMPORTANT: length big enough for "APPROVED"
+    status = models.CharField(
+        max_length=8,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.requester} → {self.post} [{self.get_status_display()}]"
