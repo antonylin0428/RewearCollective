@@ -1,101 +1,212 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Login</title>
-    <style>
-        body {
-            background-color: #f8f9fa;
-            font-family: Arial, sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
-        }
+{% extends "base.html" %}
+{% load i18n %}
+{% load account socialaccount %}
 
-        .login-box {
-            background-color: white;
-            padding: 2.5rem;
-            border-radius: 12px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-            width: 350px;
-        }
+{% block content %}
 
-        h2 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 1.5rem;
-        }
+{% get_providers as socialaccount_providers %}
 
-        label {
-            display: block;
-            margin-top: 0.75rem;
-            font-weight: bold;
-        }
+<style>
+  body {
+    background: #ffffff !important;
+  }
 
-        input {
-            width: 100%;
-            padding: 10px;
-            margin-top: 0.25rem;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
+  /* Hide the blue nav/header on the login page */
+  header, nav, .navbar, .top-nav {
+    display: none !important;
+  }
 
-        button {
-            margin-top: 1.5rem;
-            width: 100%;
-            padding: 10px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 1rem;
-            cursor: pointer;
-        }
+  .content-wrapper,
+  .content,
+  .page-wrapper,
+  .page-container,
+  main {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    border: none !important;
+    padding: 0 !important;
+  }
 
-        button:hover {
-            background-color: #0056b3;
-        }
+  /* Centering */
+  .auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    padding: 20px;
+  }
 
-        .extra-links {
-            text-align: center;
-            margin-top: 1rem;
-        }
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    padding: 32px 28px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  }
 
-        .extra-links a {
-            color: #007bff;
-            text-decoration: none;
-        }
+  .auth-title {
+    font-size: 1.6rem;
+    font-weight: 650;
+    margin-bottom: 0.4rem;
+  }
 
-        .extra-links a:hover {
-            text-decoration: underline;
-        }
-    </style>
-</head>
-<body>
-    <div class="login-box">
-        <h2>Login</h2>
+  .auth-subtitle {
+    font-size: 0.95rem;
+    color: #6b7280;
+    margin-bottom: 1.4rem;
+  }
 
-        {% if form.errors %}
-            <p style="color:red; text-align:center;">Invalid username or password.</p>
-        {% endif %}
+  .auth-row { margin-bottom: 0.9rem; }
 
-        <form method="post" action="{% url 'account_login' %}">
-            {% csrf_token %}
-            <label for="id_login">Username or Email</label>
-            {{ form.login }}
+  .auth-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
 
-            <label for="id_password">Password</label>
-            {{ form.password }}
+  .auth-card input[type="text"],
+  .auth-card input[type="email"],
+  .auth-card input[type="password"] {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    font-size: 0.95rem;
+    outline: none;
+  }
 
-            <button type="submit">Sign In</button>
-        </form>
+  .auth-card input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 1px rgba(37,99,235,0.25);
+  }
 
-        <div class="extra-links">
-            <p><a href="{% url 'account_reset_password' %}">Forgot password?</a></p>
-            <p>Don't have an account? <a href="{% url 'account_signup' %}">Sign up</a></p>
-        </div>
+  .auth-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .auth-submit {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    padding: 0.65rem 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: white;
+    margin-top: 0.4rem;
+  }
+
+  .auth-submit:hover {
+    box-shadow: 0 8px 16px rgba(79,70,229,0.3);
+    transform: translateY(-1px);
+  }
+
+ .google-btn {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid #d1d5db;
+    padding: 0.55rem 0;
+    background: white;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+.google-logo {
+    width: 20px;
+    height: 20px;
+    display: inline-block;
+}
+
+  .auth-footer {
+    margin-top: 1.2rem;
+    font-size: 0.85rem;
+    text-align: center;
+    color: #6b7280;
+  }
+
+  .auth-footer a {
+    font-weight: 600;
+  }
+</style>
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <h1 class="auth-title">Sign in</h1>
+    <p class="auth-subtitle">Welcome back — sign in below or continue with Google.</p>
+
+   {% if socialaccount_providers %}
+  {% for provider in socialaccount_providers %}
+    <a href="{% provider_login_url provider.id %}">
+      <button class="google-btn" type="button">
+        
+        <!-- Google logo -->
+        <span class="google-logo">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.23 9.21 3.66l6.85-6.85C35.9 2.35 30.47 0 24 0 14.62 0 6.51 5.38 2.62 13.22l7.98 6.19C12.43 13.37 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.14-3.08-.39-4.55H24v9.02h12.99c-.56 2.97-2.25 5.5-4.8 7.19l7.4 5.78C43.03 37.68 47 31.57 47 24.55z"/>
+            <path fill="#FBBC05" d="M10.6 28.03c-.48-1.42-.76-2.94-.76-4.53s.28-3.11.76-4.53l-7.98-6.19C.98 15.39 0 19.09 0 23.5c0 4.41.98 8.11 2.62 11.22l7.98-6.19z"/>
+            <path fill="#34A853" d="M24 47c6.48 0 11.93-2.15 15.91-5.82l-7.4-5.78c-2.11 1.41-4.81 2.24-8.51 2.24-6.26 0-11.57-4.87-12.4-11.31H2.62l-7.98 6.19C6.51 42.62 14.62 47 24 47z"/>
+          </svg>
+        </span>
+
+        Continue with Google
+
+      </button>
+    </a>
+  {% endfor %}
+{% endif %}
+
+
+    <form method="post" action="{% url 'account_login' %}">
+      {% csrf_token %}
+
+      <div class="auth-row">
+        <label class="auth-label" for="id_login">Username</label>
+        {{ form.login }}
+      </div>
+
+      <div class="auth-row">
+        <label class="auth-label" for="id_password">Password</label>
+        {{ form.password }}
+      </div>
+
+      <div class="auth-actions">
+        <label>{{ form.remember }} Remember me</label>
+        <a href="{% url 'account_reset_password' %}">Forgot password?</a>
+      </div>
+
+      {% if redirect_field_value %}
+        <input type="hidden"
+               name="{{ redirect_field_name }}"
+               value="{{ redirect_field_value }}">
+      {% endif %}
+
+      <button type="submit" class="auth-submit">Sign in</button>
+    </form>
+
+    <div class="auth-footer">
+      Don’t have an account?
+      <a href="{% url 'account_signup' %}">Sign up</a>
     </div>
-</body>
-</html>
+
+  </div>
+</div>
+
+{% endblock %}
