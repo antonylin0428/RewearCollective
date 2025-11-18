@@ -11,11 +11,12 @@
     background: #ffffff !important;
   }
 
-  /* Hide the blue nav/header on the login page */
+  /* Hide the blue nav/header on login page */
   header, nav, .navbar, .top-nav {
     display: none !important;
   }
 
+  /* Remove outer white box from base.html */
   .content-wrapper,
   .content,
   .page-wrapper,
@@ -23,12 +24,11 @@
   main {
     background: transparent !important;
     box-shadow: none !important;
-    border-radius: 0 !important;
     border: none !important;
     padding: 0 !important;
   }
 
-  /* Centering */
+  /* Center Page */
   .auth-page {
     min-height: 100vh;
     display: flex;
@@ -38,18 +38,19 @@
     padding: 20px;
   }
 
+  /* Login Box */
   .auth-card {
     width: 100%;
-    max-width: 420px;
+    max-width: 440px;
     background: #ffffff;
     border-radius: 16px;
     box-shadow: 0 8px 25px rgba(0,0,0,0.08);
-    padding: 32px 28px;
+    padding: 38px 40px;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
   }
 
   .auth-title {
-    font-size: 1.6rem;
+    font-size: 1.7rem;
     font-weight: 650;
     margin-bottom: 0.4rem;
   }
@@ -60,7 +61,7 @@
     margin-bottom: 1.4rem;
   }
 
-  .auth-row { margin-bottom: 0.9rem; }
+  .auth-row { margin-bottom: 1rem; }
 
   .auth-label {
     display: block;
@@ -69,11 +70,12 @@
     margin-bottom: 0.25rem;
   }
 
+  /* Inputs */
   .auth-card input[type="text"],
   .auth-card input[type="email"],
   .auth-card input[type="password"] {
     width: 100%;
-    padding: 0.6rem 0.75rem;
+    padding: 0.65rem 0.75rem;
     border-radius: 10px;
     border: 1px solid #d1d5db;
     font-size: 0.95rem;
@@ -85,19 +87,44 @@
     box-shadow: 0 0 0 1px rgba(37,99,235,0.25);
   }
 
-  .auth-actions {
+  /* Google Button */
+  .google-btn {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid #d1d5db;
+    padding: 0.55rem 0;
+    background: white;
+    font-size: 0.9rem;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    font-size: 0.85rem;
-    margin-bottom: 1rem;
+    gap: 8px;
+    cursor: pointer;
+    margin-bottom: 1.4rem;
+    font-weight: 500;
   }
 
+  .google-logo {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Remember + Forgot Password row */
+  .auth-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between; /* ensures right-edge alignment */
+    align-items: center;
+    margin-top: -0.3rem;
+    margin-bottom: 1.3rem;
+  }
+
+  /* Sign-in Button */
   .auth-submit {
     width: 100%;
     border: none;
     border-radius: 999px;
-    padding: 0.65rem 0;
+    padding: 0.70rem 0;
     font-weight: 600;
     font-size: 0.95rem;
     cursor: pointer;
@@ -111,30 +138,8 @@
     transform: translateY(-1px);
   }
 
- .google-btn {
-    width: 100%;
-    border-radius: 999px;
-    border: 1px solid #d1d5db;
-    padding: 0.55rem 0;
-    background: white;
-    font-size: 0.9rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    margin-bottom: 1rem;
-    font-weight: 500;
-}
-
-.google-logo {
-    width: 20px;
-    height: 20px;
-    display: inline-block;
-}
-
   .auth-footer {
-    margin-top: 1.2rem;
+    margin-top: 1.3rem;
     font-size: 0.85rem;
     text-align: center;
     color: #6b7280;
@@ -143,7 +148,11 @@
   .auth-footer a {
     font-weight: 600;
   }
+  .eco-accent {
+    display: none !important;
+  }
 </style>
+
 
 <div class="auth-page">
   <div class="auth-card">
@@ -151,28 +160,24 @@
     <h1 class="auth-title">Sign in</h1>
     <p class="auth-subtitle">Welcome back — sign in below or continue with Google.</p>
 
-   {% if socialaccount_providers %}
-  {% for provider in socialaccount_providers %}
-    <a href="{% provider_login_url provider.id %}">
-      <button class="google-btn" type="button">
-        
-        <!-- Google logo -->
-        <span class="google-logo">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.23 9.21 3.66l6.85-6.85C35.9 2.35 30.47 0 24 0 14.62 0 6.51 5.38 2.62 13.22l7.98 6.19C12.43 13.37 17.74 9.5 24 9.5z"/>
-            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.14-3.08-.39-4.55H24v9.02h12.99c-.56 2.97-2.25 5.5-4.8 7.19l7.4 5.78C43.03 37.68 47 31.57 47 24.55z"/>
-            <path fill="#FBBC05" d="M10.6 28.03c-.48-1.42-.76-2.94-.76-4.53s.28-3.11.76-4.53l-7.98-6.19C.98 15.39 0 19.09 0 23.5c0 4.41.98 8.11 2.62 11.22l7.98-6.19z"/>
-            <path fill="#34A853" d="M24 47c6.48 0 11.93-2.15 15.91-5.82l-7.4-5.78c-2.11 1.41-4.81 2.24-8.51 2.24-6.26 0-11.57-4.87-12.4-11.31H2.62l-7.98 6.19C6.51 42.62 14.62 47 24 47z"/>
-          </svg>
-        </span>
-
-        Continue with Google
-
-      </button>
-    </a>
-  {% endfor %}
-{% endif %}
-
+    {% if socialaccount_providers %}
+      {% for provider in socialaccount_providers %}
+        <a href="{% provider_login_url provider.id %}">
+          <button type="button" class="google-btn">
+            <span class="google-logo">
+              <!-- Google SVG -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.23 9.21 3.66l6.85-6.85C35.9 2.35 30.47 0 24 0 14.62 0 6.51 5.38 2.62 13.22l7.98 6.19C12.43 13.37 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.14-3.08-.39-4.55H24v9.02h12.99c-.56 2.97-2.25 5.5-4.8 7.19l7.4 5.78C43.03 37.68 47 31.57 47 24.55z"/>
+                <path fill="#FBBC05" d="M10.6 28.03c-.48-1.42-.76-2.94-.76-4.53s.28-3.11.76-4.53l-7.98-6.19C.98 15.39 0 19.09 0 23.5c0 4.41.98 8.11 2.62 11.22l7.98-6.19z"/>
+                <path fill="#34A853" d="M24 47c6.48 0 11.93-2.15 15.91-5.82l-7.4-5.78c-2.11 1.41-4.81 2.24-8.51 2.24-6.26 0-11.57-4.87-12.4-11.31H2.62l-7.98 6.19C6.51 42.62 14.62 47 24 47z"/>
+              </svg>
+            </span>
+            Continue with Google
+          </button>
+        </a>
+      {% endfor %}
+    {% endif %}
 
     <form method="post" action="{% url 'account_login' %}">
       {% csrf_token %}
@@ -205,7 +210,6 @@
       Don’t have an account?
       <a href="{% url 'account_signup' %}">Sign up</a>
     </div>
-
   </div>
 </div>
 
