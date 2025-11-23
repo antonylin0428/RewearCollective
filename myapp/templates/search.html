@@ -132,6 +132,41 @@
                 {% if post.pickup_address %}
                     <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
                 {% endif %}
+
+                <!-- Save button -->
+                <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit"
+                        style="
+                            {% if user in post.saved_by.all %}
+                                background:#28a745;
+                            {% else %}
+                                background:#007bff;
+                            {% endif %}
+                            border:none;
+                            color:white;
+                            cursor:pointer;
+                            padding:6px 12px;
+                            border-radius:5px;
+                        "
+                    >
+                        {% if user in post.saved_by.all %}
+                            ★ Saved
+                        {% else %}
+                            ☆ Save for later
+                        {% endif %}
+                    </button>
+                </form>
+
+                <!-- Borrow Item-->
+                <form action="{% url 'borrow_item' post.id %}" method="GET" style="display:inline;">
+                    <button type="submit"
+                        style="background:#ff9800;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
+                        Borrow Item
+                    </button>
+                </form>
+
+                <p>{{ post.num_saves }} students have saved this item</p>
             </div>
         {% endfor %}
     </div>
