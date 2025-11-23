@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>{% block title %}My App{% endblock %}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 
   <style>
     /* Global Reset */
@@ -49,6 +49,11 @@
       text-decoration: underline;
     }
 
+    nav a.active {
+      color: #f93822;
+      border-bottom: 2px solid #f93822;
+    }
+
     /* ------------------------------
        PAGE CONTENT CARD
        ------------------------------ */
@@ -60,6 +65,23 @@
       padding: 32px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
     }
+
+    /* Page headings */
+    h1, h2, h3 {
+      font-family: 'Spectral', serif;
+    }
+
+    /* Post boxes */
+    .post, .post-card, .card {
+      font-family: 'Barlow', sans-serif;
+    }
+
+    /* Horizontal rule */
+    hr {
+      border: none;
+      border-top: 2px solid #89cff0;
+      margin: 1rem 0;
+    }
   </style>
 
 </head>
@@ -68,13 +90,13 @@
 
   <!-- Navigation Bar -->
   <nav>
-    <a href="{% url 'feed' %}">Feed</a>
-    <a href="{% url 'my_posts' %}">My Posts</a>
-    <a href="{% url 'saved_posts' %}">Saved Posts</a>
-    <a href="{% url 'search_posts' %}">Search</a>
-    <a href="{% url 'messages_conversations' %}">Messages</a>
-    <a href="{% url 'user_list' %}">Browse Users</a>
-    <a href="{% url 'profile' %}">My Profile</a>
+    <a href="{% url 'feed' %}" class="{% if request.resolver_match.url_name == 'feed' %}active{% endif %}">Feed</a>
+    <a href="{% url 'my_posts' %}" class="{% if request.resolver_match.url_name == 'my_posts' %}active{% endif %}">My Posts</a>
+    <a href="{% url 'saved_posts' %}" class="{% if request.resolver_match.url_name == 'saved_posts' %}active{% endif %}">Saved Posts</a>
+    <a href="{% url 'search_posts' %}" class="{% if request.resolver_match.url_name == 'search_posts' %}active{% endif %}">Search</a>
+    <a href="{% url 'messages_conversations' %}" class="{% if request.resolver_match.url_name == 'messages_conversations' or request.resolver_match.url_name == 'messages_thread' %}active{% endif %}">Messages</a>
+    <a href="{% url 'user_list' %}" class="{% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">Browse Users</a>
+    <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">My Profile</a>
   </nav>
 
   <!-- Content Container -->
