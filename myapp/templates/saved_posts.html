@@ -1,43 +1,55 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>Saved Items</h2>
+<h2 style="text-align:center;">Saved Items</h2>
 <hr>
 
 {% if posts %}
     {% for post in posts %}
         <div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px;">
-            <p><strong>{{ post.user.userprofile.display_name }}</strong></p>
-            {% if post.is_available %}
-                <span style="color:green; font-weight:bold;">Available</span>
-            {% else %}
-                <span style="color:red; font-weight:bold;">Unavailable</span>
-            {% endif %}
-            <img src="{{ post.image_url }}" style="max-width:100%;border-radius:8px;">
-            <p>{{ post.caption }}</p>
+            <!-- Name at top left -->
+            <p style="text-align:left; margin-bottom:0.5rem;"><strong>{{ post.user.userprofile.display_name }}</strong></p>
 
-            <p><strong>Item:</strong> {{ post.item }}</p>
+            <!-- Main content: image left, details right -->
+            <div style="display:flex; gap:1.5rem;">
+                <!-- Image with availability badge -->
+                <div style="position:relative; flex-shrink:0; width:200px;">
+                    <img src="{{ post.image_url }}" style="width:100%; border-radius:8px;">
+                    {% if post.is_available %}
+                        <span style="position:absolute; top:8px; right:8px; background:green; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Available</span>
+                    {% else %}
+                        <span style="position:absolute; top:8px; right:8px; background:red; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Unavailable</span>
+                    {% endif %}
+                </div>
 
-            <p><strong>Size:</strong> {{ post.clothing_size }}</p>
-            <p><strong>Gender:</strong> {{ post.gender }}</p>
-            <p><strong>Condition:</strong> {{ post.condition }}</p>
-            <p><strong>Price:</strong> ${{ post.price }}</p>
-            <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
+                <!-- Details on the right -->
+                <div style="text-align:left;">
+                    <p>{{ post.caption }}</p>
+                    <p><strong>Item:</strong> {{ post.item }}</p>
+                    <p><strong>Size:</strong> {{ post.clothing_size }}</p>
+                    <p><strong>Gender:</strong> {{ post.gender }}</p>
+                    <p><strong>Condition:</strong> {{ post.condition }}</p>
+                    <p><strong>Price:</strong> ${{ post.price }}</p>
+                    <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
+                    <p>{{ post.num_saves }} saved this</p>
 
-            <p>{{ post.num_saves }} saved this</p>
+                    <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit"
+                            style="background:#89cff0;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
+                            Unsave
+                        </button>
+                    </form>
 
-            <form action="{% url 'toggle_save_post' post.id %}" method="POST">
-                {% csrf_token %}
-                <button type="submit">Unsave</button>
-            </form>
-
-            <!-- Borrow Item-->
-            <form action="{% url 'borrow_item' post.id %}" method="GET" style="display:inline;">
-                <button type="submit" 
-                    style="background:#ff9800;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
-                    Borrow Item
-                </button>
-            </form>
+                    <!-- Borrow Item-->
+                    <form action="{% url 'borrow_item' post.id %}" method="GET" style="display:inline;">
+                        <button type="submit"
+                            style="background:#ff9800;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
+                            Borrow Item
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     {% endfor %}
 {% else %}
