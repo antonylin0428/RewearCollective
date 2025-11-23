@@ -574,7 +574,8 @@ def borrow_item(request, post_id):
                 conversation=convo,
                 sender=request.user,
                 recipient=post.user,
-                body=msg_html
+                body=msg_html,
+                borrow_request=br
             )
             messages.success(request, "Borrow request sent.")
             return redirect("messages_thread", user_id=post.user.id)

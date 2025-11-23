@@ -7,7 +7,18 @@
   {% for m in messages %}
     <div style="margin-bottom:8px;">
       <strong>{{ m.sender.userprofile.display_name }}:</strong>
-      {{ m.body|safe }}
+      {% if m.borrow_request and m.borrow_request.status != 'PENDING' %}
+        {{ m.body_without_buttons|safe }}
+        <div style="margin-top:8px; padding:8px; background:#f0f0f0; border-radius:5px;">
+          {% if m.borrow_request.status == 'APPROVED' %}
+            <span style="color:#28a745; font-weight:bold;">✔ {{ m.borrow_request.post.user.userprofile.display_name }} accepted this request</span>
+          {% elif m.borrow_request.status == 'DENIED' %}
+            <span style="color:#dc3545; font-weight:bold;">✘ {{ m.borrow_request.post.user.userprofile.display_name }} denied this request</span>
+          {% endif %}
+        </div>
+      {% else %}
+        {{ m.body|safe }}
+      {% endif %}
       <small style="color:gray;">{{ m.created_at|date:"M d, H:i" }}</small>
     </div>
   {% empty %}
@@ -24,8 +35,12 @@
 <p><a href="{% url 'messages_conversations' %}">← Back to all conversations</a></p>
 
 <script>
-  //hide any borrow action buttons unless the current user is the item owner.
   document.addEventListener('DOMContentLoaded', function () {
+    // Scroll chat box to bottom
+    var chatBox = document.getElementById('chat-box');
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // Hide any borrow action buttons unless the current user is the item owner.
     var myId = '{{ request.user.id }}';
     document.querySelectorAll('[data-owner]').forEach(function (el) {
       if (el.getAttribute('data-owner') !== myId) {

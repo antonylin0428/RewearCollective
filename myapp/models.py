@@ -72,6 +72,7 @@ class Message(models.Model):
     body = models.TextField()
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+    borrow_request = models.ForeignKey("BorrowRequest", on_delete=models.SET_NULL, null=True, blank=True, related_name="messages")
 
     class Meta:
         ordering = ["created_at"]
@@ -82,6 +83,13 @@ class Message(models.Model):
 
     def __str__(self):
         return f"Msg from {self.sender.username} to {self.recipient.username}"
+
+    @property
+    def body_without_buttons(self):
+        """Strip the borrow action buttons from the message body."""
+        import re
+        # Remove the buttons div
+        return re.sub(r'<div class="borrow-action-buttons".*?</div>', '', self.body, flags=re.DOTALL)
 
 def user_directory_path(instance, filename):
     # file will be uploaded to MEDIA_ROOT/user_<id>/<filename>
