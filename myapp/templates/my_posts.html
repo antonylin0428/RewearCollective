@@ -16,78 +16,84 @@
 </div>
 
 {% if posts %}
-    <div style="display:flex; flex-direction:column; gap:1.5rem;">
-        {% for post in posts %}
-            <div style="background:white; border-radius:10px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1); position:relative;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <p><strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</p>
+    {% for post in posts %}
+        <div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px;">
+            <!-- Name and date at top left -->
+            <p style="text-align:left; margin-bottom:0.5rem;">
+                <strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}
+            </p>
 
-                    <!-- Delete button -->
-                    <form method="post" action="{% url 'delete_post' post.id %}" style="margin:0;">
-                        {% csrf_token %}
-                        <button type="submit"
-                                style="background-color:#f44336; color:white; border:none;
-                                       padding:5px 10px; border-radius:5px; cursor:pointer;">
-                            Delete
-                        </button>
-                    </form>
+            <!-- Main content: image left, details right -->
+            <div style="display:flex; gap:1.5rem;">
+                <!-- Image with availability badge -->
+                <div style="position:relative; flex-shrink:0; width:200px;">
+                    <img src="{{ post.image_url }}" alt="Post image" style="width:100%; border-radius:8px;">
+                    {% if post.is_available %}
+                        <span style="position:absolute; top:8px; right:8px; background:green; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Available</span>
+                    {% else %}
+                        <span style="position:absolute; top:8px; right:8px; background:red; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Unavailable</span>
+                    {% endif %}
+                </div>
 
-                    <!-- Toggle post -->
-                     <form action="{% url 'toggle_availability' post.id %}" method="POST" style="display:inline;">
+                <!-- Details on the right -->
+                <div style="text-align:left;">
+                    {% if post.item %}
+                        <h3 style="margin-top:0; font-weight:bold;">{{ post.item }}</h3>
+                    {% endif %}
+
+                    {% if post.caption %}
+                        <p>{{ post.caption }}</p>
+                    {% endif %}
+
+                    {% if post.clothing_size %}
+                        <p><strong>Size:</strong> {{ post.clothing_size }}</p>
+                    {% endif %}
+
+                    {% if post.gender %}
+                        <p><strong>Gender:</strong> {{ post.gender }}</p>
+                    {% endif %}
+
+                    {% if post.condition %}
+                        <p><strong>Condition:</strong> {{ post.condition }}</p>
+                    {% endif %}
+
+                    {% if post.price %}
+                        <p><strong>Price:</strong> ${{ post.price }}</p>
+                    {% endif %}
+
+                    {% if post.pickup_address %}
+                        <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
+                    {% endif %}
+
+                    <!-- Toggle availability -->
+                    <form action="{% url 'toggle_availability' post.id %}" method="POST" style="display:inline;">
                         {% csrf_token %}
                         {% if post.is_available %}
-                            <button type="submit" style="background:#dc3545;color:white;border:none;padding:5px 10px;border-radius:5px;">
+                            <button type="submit"
+                                style="background:#dc3545;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
                                 Mark as Unavailable
                             </button>
                         {% else %}
-                            <button type="submit" style="background:#89cff0;color:white;border:none;padding:5px 10px;border-radius:5px;">
+                            <button type="submit"
+                                style="background:#89cff0;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
                                 Mark as Available
                             </button>
                         {% endif %}
                     </form>
 
+                    <!-- Delete button -->
+                    <form method="post" action="{% url 'delete_post' post.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit"
+                            style="background:#f44336;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
+                            Delete
+                        </button>
+                    </form>
                 </div>
-                
-                {% if post.item %}
-                    <h3 style="margin-top:1rem; font-weight:bold;">{{ post.item }}</h3>
-                {% endif %}
-
-                {% if post.is_available %}
-                    <span style="color:green; font-weight:bold;">Available</span>
-                {% else %}
-                    <span style="color:red; font-weight:bold;">Unavailable</span>
-                {% endif %}
-                
-                <img src="{{ post.image_url }}" alt="Post image"
-                     style="width:100%; border-radius:10px; margin-top:0.5rem;">
-
-                {% if post.caption %}
-                    <p style="margin-top:0.5rem;">{{ post.caption }}</p>
-                {% endif %}
-
-                {% if post.clothing_size %}
-                    <p><strong>Size:</strong> {{ post.clothing_size }}</p>
-                {% endif %}
-
-                {% if post.gender %}
-                    <p><strong>Gender:</strong> {{ post.gender }}</p>
-                {% endif %}
-
-                {% if post.condition %}
-                    <p><strong>Condition:</strong> {{ post.condition }}</p>
-                {% endif %}
-
-                {% if post.price %}
-                    <p><strong>Price:</strong> ${{ post.price }}</p>
-                {% endif %}
-                
-                {% if post.pickup_address %}
-                    <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
-                {% endif %}
             </div>
-        {% endfor %}
-    </div>
+        </div>
+    {% endfor %}
 {% else %}
-    <p style="text-align:center; color:#777;">You haven’t created any posts yet.</p>
+    <p style="text-align:center; color:#777;">You haven't created any posts yet.</p>
 {% endif %}
 {% endblock %}
