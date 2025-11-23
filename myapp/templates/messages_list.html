@@ -3,12 +3,21 @@
 <h2>Your Conversations</h2>
 <hr>
 
-<p><a href="{% url 'start_conversation' %}">➕ Start a new chat</a></p>
+<p>
+  <a href="{% url 'start_conversation' %}"
+     style="display:block; background:#89cff0; color:white;
+            padding:8px 16px; border-radius:5px;
+            text-decoration:none; width: fit-content;
+            margin: 0 auto;">
+     ➕ Start a new chat
+  </a>
+</p>
 
 <ul>
   {% for c in conversations %}
     <li style="margin-bottom: 1em;">
-      <a href="{% url 'messages_thread' c.other.id %}">
+      <a href="{% url 'messages_thread' c.other.id %}"
+        style="display:inline-block; background:#89cff0; color:white;padding:8px 16px; border-radius:5px; text-decoration:none; ">
         <strong>Chat with {{ c.other.userprofile.display_name }}</strong>
       </a><br>
       {% if c.last_message %}
