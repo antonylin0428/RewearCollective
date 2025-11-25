@@ -11,7 +11,16 @@
     <div style="display:flex; flex-direction:column; gap:1.5rem; margin-top:2rem;">
         {% for post in posts %}
             <div style="background:white; border-radius:10px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
-                <p><strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</p>
+                <p style="display:flex; align-items:center; gap:8px;">
+                    {% if post.user.userprofile.profile_img_url %}
+                        <img src="{{ post.user.userprofile.profile_img_url }}" alt="Profile" style="width:32px; height:32px; border-radius:50%; object-fit:cover;">
+                    {% else %}
+                        <div style="width:32px; height:32px; border-radius:50%; background:#89cff0; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.9rem;">
+                            {{ post.user.userprofile.display_name|first|upper }}
+                        </div>
+                    {% endif %}
+                    <span><strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</span>
+                </p>
                 {% if post.item %}
                     <h3 style="margin-top:1rem; font-weight:bold;">{{ post.item }}</h3>
                 {% endif %}

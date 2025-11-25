@@ -85,22 +85,14 @@
     }
 
     /* Style buttons globally */
-    button[type="submit"], input[type="submit"], .btn {
-      background: #89cff0;
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: 'Barlow', sans-serif;
-      transition: all 0.2s ease;
+    button[type="submit"], input[type="submit"], .btn, button, a[style*="background"] {
+      transition: all 0.2s ease !important;
     }
 
-    button[type="submit"]:hover, input[type="submit"]:hover, .btn:hover {
-      background: #6fb8d9;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(137, 207, 240, 0.3);
+    button:hover, button[type="submit"]:hover, input[type="submit"]:hover, .btn:hover {
+      transform: translateY(-1px) !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+      filter: brightness(1.05) !important;
     }
 
     /* Style form inputs globally */

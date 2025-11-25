@@ -1,16 +1,42 @@
 {% extends "base.html" %}
 {% block content %}
 
-<h2>All Users</h2>
+<h2 style="text-align:center;">Browse Users</h2>
+<hr>
 
-<ul>
+<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:1.5rem; margin-top:2rem;">
     {% for user in users %}
-        <li>
-            <a href="{% url 'user_profile_view' user.id %}">
-                {{ user.userprofile.display_name }}
-            </a>
-        </li>
+        <a href="{% url 'user_profile_view' user.id %}" style="text-decoration:none; color:inherit;">
+            <div style="background:white; border-radius:12px; padding:1.5rem; box-shadow:0 2px 8px rgba(0,0,0,0.08); text-align:center; transition:all 0.2s ease; cursor:pointer;">
+                <!-- Profile Picture -->
+                {% if user.userprofile.profile_img_url %}
+                    <img src="{{ user.userprofile.profile_img_url }}" alt="Profile"
+                         style="width:80px; height:80px; border-radius:50%; object-fit:cover; margin:0 auto 1rem;">
+                {% else %}
+                    <div style="width:80px; height:80px; border-radius:50%; background:#89cff0; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:2rem; margin:0 auto 1rem;">
+                        {{ user.userprofile.display_name|first|upper }}
+                    </div>
+                {% endif %}
+
+                <!-- User Name -->
+                <h3 style="margin:0 0 0.5rem 0; font-size:1.1rem; color:#2f3e2f;">
+                    {{ user.userprofile.display_name }}
+                </h3>
+
+                <!-- Username -->
+                <p style="margin:0; font-size:0.85rem; color:#6b7280;">
+                    @{{ user.username }}
+                </p>
+            </div>
+        </a>
     {% endfor %}
-</ul>
+</div>
+
+<style>
+    a > div:hover {
+        transform: translateY(-4px) !important;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.12) !important;
+    }
+</style>
 
 {% endblock %}
