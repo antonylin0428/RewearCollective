@@ -76,12 +76,12 @@
                         {% csrf_token %}
                         {% if post.is_available %}
                             <button type="submit"
-                                style="background:#dc3545;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
+                                style="background:#6c757d;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
                                 Mark as Unavailable
                             </button>
                         {% else %}
                             <button type="submit"
-                                style="background:#89cff0;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
+                                style="background:#adb5bd;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
                                 Mark as Available
                             </button>
                         {% endif %}
