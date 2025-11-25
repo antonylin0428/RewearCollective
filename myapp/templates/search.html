@@ -74,12 +74,12 @@
 
 
   <!-- Availability -->
-  <div style="flex:0 0 auto;min-width:140px;">
+  <div style="flex:0 0 auto;min-width:180px;">
     <label style="font-weight:bold;font-size:0.85rem;">&nbsp;</label><br>
     <label style="font-size:0.85rem;">
-      <input type="checkbox" name="available"
-             {% if available_only == 'on' %}checked{% endif %}>
-      Available only
+      <input type="checkbox" name="include_unavailable"
+             {% if include_unavailable == 'on' %}checked{% endif %}>
+      Include unavailable items
     </label>
   </div>
 
@@ -98,78 +98,93 @@
 </form>
 
 {% if posts %}
-    <div style="display:flex; flex-direction:column; gap:1.5rem; margin-top:1rem;">
-        {% for post in posts %}
-            <div style="background:white; border-radius:10px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
-                <p><strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</p>
-                {% if post.item %}
-                    <h3 style="margin-top:1rem; font-weight:bold;">{{ post.item }}</h3>
-                {% endif %}
+    {% for post in posts %}
+        <div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px;">
+            <!-- Name and date at top left -->
+            <p style="text-align:left; margin-bottom:0.5rem;">
+                <strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}
+            </p>
 
-                <img src="{{ post.image_url }}" alt="Post image"
-                     style="width:100%; border-radius:10px; margin-top:0.5rem;">
+            <!-- Main content: image left, details right -->
+            <div style="display:flex; gap:1.5rem;">
+                <!-- Image with availability badge -->
+                <div style="position:relative; flex-shrink:0; width:200px;">
+                    <img src="{{ post.image_url }}" alt="Post image" style="width:100%; border-radius:8px;">
+                    {% if post.is_available %}
+                        <span style="position:absolute; top:8px; right:8px; background:green; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Available</span>
+                    {% else %}
+                        <span style="position:absolute; top:8px; right:8px; background:red; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Unavailable</span>
+                    {% endif %}
+                </div>
 
-                {% if post.caption %}
-                    <p style="margin-top:0.5rem;">{{ post.caption }}</p>
-                {% endif %}
+                <!-- Details on the right -->
+                <div style="text-align:left;">
+                    {% if post.item %}
+                        <h3 style="margin-top:0; font-weight:bold;">{{ post.item }}</h3>
+                    {% endif %}
 
-                {% if post.clothing_size %}
-                    <p><strong>Size:</strong> {{ post.clothing_size }}</p>
-                {% endif %}
+                    {% if post.caption %}
+                        <p>{{ post.caption }}</p>
+                    {% endif %}
 
-                {% if post.gender %}
-                    <p><strong>Gender:</strong> {{ post.gender }}</p>
-                {% endif %}
+                    {% if post.clothing_size %}
+                        <p><strong>Size:</strong> {{ post.clothing_size }}</p>
+                    {% endif %}
 
-                {% if post.condition %}
-                    <p><strong>Condition:</strong> {{ post.condition }}</p>
-                {% endif %}
+                    {% if post.gender %}
+                        <p><strong>Gender:</strong> {{ post.gender }}</p>
+                    {% endif %}
 
-                {% if post.price %}
-                    <p><strong>Price:</strong> ${{ post.price }}</p>
-                {% endif %}
+                    {% if post.condition %}
+                        <p><strong>Condition:</strong> {{ post.condition }}</p>
+                    {% endif %}
 
-                {% if post.pickup_address %}
-                    <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
-                {% endif %}
+                    {% if post.price %}
+                        <p><strong>Price:</strong> ${{ post.price }}</p>
+                    {% endif %}
 
-                <!-- Save button -->
-                <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
-                    {% csrf_token %}
-                    <button type="submit"
-                        style="
+                    {% if post.pickup_address %}
+                        <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
+                    {% endif %}
+
+                    <p>{{ post.num_saves }} students have saved this item</p>
+
+                    <!-- Save button -->
+                    <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit"
+                            style="
+                                {% if user in post.saved_by.all %}
+                                    background:#28a745;
+                                {% else %}
+                                    background:#007bff;
+                                {% endif %}
+                                border:none;
+                                color:white;
+                                cursor:pointer;
+                                padding:6px 12px;
+                                border-radius:5px;
+                            "
+                        >
                             {% if user in post.saved_by.all %}
-                                background:#28a745;
+                                ★ Saved
                             {% else %}
-                                background:#007bff;
+                                ☆ Save for later
                             {% endif %}
-                            border:none;
-                            color:white;
-                            cursor:pointer;
-                            padding:6px 12px;
-                            border-radius:5px;
-                        "
-                    >
-                        {% if user in post.saved_by.all %}
-                            ★ Saved
-                        {% else %}
-                            ☆ Save for later
-                        {% endif %}
-                    </button>
-                </form>
+                        </button>
+                    </form>
 
-                <!-- Borrow Item-->
-                <form action="{% url 'borrow_item' post.id %}" method="GET" style="display:inline;">
-                    <button type="submit"
-                        style="background:#f93822;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
-                        Borrow Item
-                    </button>
-                </form>
-
-                <p>{{ post.num_saves }} students have saved this item</p>
+                    <!-- Borrow Item-->
+                    <form action="{% url 'borrow_item' post.id %}" method="GET" style="display:inline;">
+                        <button type="submit"
+                            style="background:#f93822;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
+                            Borrow Item
+                        </button>
+                    </form>
+                </div>
             </div>
-        {% endfor %}
-    </div>
+        </div>
+    {% endfor %}
 {% else %}
     <p style="text-align:center; color:#555;">No posts match your search yet.</p>
 {% endif %}

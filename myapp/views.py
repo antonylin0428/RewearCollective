@@ -673,10 +673,14 @@ def search_posts(request):
     cond_filter    = request.GET.get('condition', '')
     min_price      = request.GET.get('min_price', '')
     max_price      = request.GET.get('max_price', '')
-    available_only = request.GET.get('available', '')  # "on" when checkbox checked
+    include_unavailable = request.GET.get('include_unavailable', '')  # "on" when checkbox checked
 
-    #start with all posts
-    posts = Post.objects.all().order_by('-created_at')
+    #start with available posts only by default
+    posts = Post.objects.filter(is_available=True).order_by('-created_at')
+
+    #if user wants to include unavailable items, show all
+    if include_unavailable == 'on':
+        posts = Post.objects.all().order_by('-created_at')
 
     #free-text search (item, caption, pickup address)
     if search_query:
@@ -702,9 +706,6 @@ def search_posts(request):
     if max_price:
         posts = posts.filter(price__lte=max_price)
 
-    if available_only == 'on':
-        posts = posts.filter(is_available=True)
-
     context = {
         'posts': posts,
         'search_query': search_query,
@@ -713,6 +714,6 @@ def search_posts(request):
         'cond_filter': cond_filter,
         'min_price': min_price,
         'max_price': max_price,
-        'available_only': available_only,
+        'include_unavailable': include_unavailable,
     }
     return render(request, 'search.html', context)
