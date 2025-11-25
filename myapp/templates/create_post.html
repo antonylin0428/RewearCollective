@@ -1,70 +1,74 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Create Post{% endblock %}
+{% block title %}{% if post %}Edit Post{% else %}Create Post{% endif %}{% endblock %}
 
 {% block content %}
-<h2 style="text-align:center;">Create a New Post</h2>
+<h2 style="text-align:center;">{% if post %}Edit Post{% else %}Create a New Post{% endif %}</h2>
 <hr>
 
 <form method="post" enctype="multipart/form-data" style="max-width:500px; margin:2rem auto;">
     {% csrf_token %}
     <label for="item" style="font-weight:bold;">Title:</label><br>
-    <input type="text" name="item"
+    <input type="text" name="item" value="{{ post.item|default:'' }}"
         style="width:100%; padding:8px; border-radius:5px; border:1px solid #ccc;"
         placeholder="What are you selling?"><br><br>
 
-    <label for="image" style="font-weight:bold;">Upload Image:</label><br>
-    <input type="file" name="image" accept="image/*" required style="margin-top:0.5rem;"><br><br>
+    <label for="image" style="font-weight:bold;">{% if post %}Upload New Image (optional):{% else %}Upload Image:{% endif %}</label><br>
+    {% if post %}
+        <p style="font-size:0.85rem; color:#666; margin-top:0.25rem;">Current image will be kept if you don't upload a new one</p>
+    {% endif %}
+    <input type="file" name="image" accept="image/*" {% if not post %}required{% endif %} style="margin-top:0.5rem;"><br><br>
 
     <label for="clothing_size" style="font-weight:bold;">Clothing Size:</label><br>
     <select name="clothing_size" style="width:100%; padding:8px;">
         <option value="">Select Size</option>
-        <option value="XS">XS</option>
-        <option value="S">S</option>
-        <option value="M">M</option>
-        <option value="L">L</option>
-        <option value="XL">XL</option>
+        <option value="XS" {% if post.clothing_size == 'XS' %}selected{% endif %}>XS</option>
+        <option value="S" {% if post.clothing_size == 'S' %}selected{% endif %}>S</option>
+        <option value="M" {% if post.clothing_size == 'M' %}selected{% endif %}>M</option>
+        <option value="L" {% if post.clothing_size == 'L' %}selected{% endif %}>L</option>
+        <option value="XL" {% if post.clothing_size == 'XL' %}selected{% endif %}>XL</option>
     </select>
     <br><br>
 
     <label for="gender" style="font-weight:bold;">Gender:</label><br>
     <select name="gender" style="width:100%; padding:8px;">
         <option value="">Select</option>
-        <option value="Men">Men</option>
-        <option value="Women">Women</option>
-        <option value="Unisex">Unisex</option>
+        <option value="Men" {% if post.gender == 'Men' %}selected{% endif %}>Men</option>
+        <option value="Women" {% if post.gender == 'Women' %}selected{% endif %}>Women</option>
+        <option value="Unisex" {% if post.gender == 'Unisex' %}selected{% endif %}>Unisex</option>
     </select><br><br>
 
     <label for="condition" style="font-weight:bold;">Condition:</label><br>
     <select name="condition" style="width:100%; padding:8px;">
         <option value="">Select Condition</option>
-        <option value="Like New">Like New</option>
-        <option value="Fair">Fair</option>
-        <option value="Used">Used</option>
-        <option value="Heavily Used">Heavily Used</option>
+        <option value="Like New" {% if post.condition == 'Like New' %}selected{% endif %}>Like New</option>
+        <option value="Fair" {% if post.condition == 'Fair' %}selected{% endif %}>Fair</option>
+        <option value="Used" {% if post.condition == 'Used' %}selected{% endif %}>Used</option>
+        <option value="Heavily Used" {% if post.condition == 'Heavily Used' %}selected{% endif %}>Heavily Used</option>
     </select>
     <br><br>
 
     <label for="price" style="font-weight:bold;">Price ($):</label><br>
-    <input type="number" name="price" step="0.01" style="width:100%; padding:8px;"><br><br>
+    <input type="number" name="price" step="0.01" value="{{ post.price|default:'' }}" style="width:100%; padding:8px;"><br><br>
 
     <label for="pickup_address" style="font-weight:bold;">Pickup address:</label><br>
     <input type="text"
            id="pickup_address"
            name="pickup_address"
+           value="{{ post.pickup_address|default:'' }}"
            placeholder="e.g. Alderman Library, UVA"
            style="width:100%; padding:8px; border-radius:5px; border:1px solid #ccc;">
     <br><br>
 
 
     <label for="caption" style="font-weight:bold;">Caption:</label><br>
-    <textarea name="caption" rows="3" style="width:100%; border-radius:5px; border:1px solid #ccc; padding:8px;" placeholder="Write a caption..."></textarea>
+    <textarea name="caption" rows="3" style="width:100%; border-radius:5px; border:1px solid #ccc; padding:8px;" placeholder="Write a caption...">{{ post.caption|default:'' }}</textarea>
 
     <button type="submit"
             style="margin-top:1rem; background-color:#007bff; color:white;
                    border:none; border-radius:5px; padding:10px 15px; cursor:pointer;">
-        Post
+        {% if post %}Update Post{% else %}Create Post{% endif %}
     </button>
 </form>
 {% endblock %}

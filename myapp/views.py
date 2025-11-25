@@ -381,7 +381,12 @@ def my_posts(request):
     return render(request, 'my_posts.html', {'posts': posts})
 
 @login_required
-def create_post(request):
+def create_post(request, post_id=None):
+    # If post_id is provided, we're editing
+    post = None
+    if post_id:
+        post = get_object_or_404(Post, id=post_id, user=request.user)
+
     if request.method == 'POST':
         caption = request.POST.get('caption')
         image = request.FILES.get('image')
@@ -392,48 +397,72 @@ def create_post(request):
         price = request.POST.get('price') or None
         pickup_address = request.POST.get('pickup_address', '').strip()
 
-        if not image:
+        # For editing, image is optional
+        if not post and not image:
             messages.error(request, "Please select an image to upload.")
             return redirect('create_post')
 
-        # Upload to S3
         s3 = boto3.client(
             's3',
             aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
             aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
             region_name=settings.AWS_S3_REGION_NAME
         )
-
         bucket_name = settings.AWS_STORAGE_BUCKET_NAME
-        key = f"user_{request.user.id}/posts/{image.name}"
 
-        s3.upload_fileobj(
-            image,
-            bucket_name,
-            key,
-            ExtraArgs={
-                'ContentType': image.content_type,
-                'ACL': 'public-read'
-            }
-        )
+        # Handle image upload if new image provided
+        if image:
+            # Delete old image if editing
+            if post and post.image_key:
+                try:
+                    s3.delete_object(Bucket=bucket_name, Key=post.image_key)
+                except Exception as e:
+                    print(f"Failed to delete old image: {e}")
 
-        # Save post in database
-        Post.objects.create(
-            user=request.user,
-            image_key=key,
-            caption=caption,
-            item = item,
-            clothing_size=clothing_size,
-            gender=gender,
-            condition=condition,
-            price=price,
-            pickup_address=pickup_address
-        )
+            key = f"user_{request.user.id}/posts/{image.name}"
+            s3.upload_fileobj(
+                image,
+                bucket_name,
+                key,
+                ExtraArgs={
+                    'ContentType': image.content_type,
+                    'ACL': 'public-read'
+                }
+            )
+        else:
+            # Keep existing image key when editing
+            key = post.image_key if post else None
 
-        messages.success(request, "Post created successfully!")
+        # Create or update post
+        if post:
+            post.caption = caption
+            post.item = item
+            post.clothing_size = clothing_size
+            post.gender = gender
+            post.condition = condition
+            post.price = price
+            post.pickup_address = pickup_address
+            if image:
+                post.image_key = key
+            post.save()
+            messages.success(request, "Post updated successfully!")
+        else:
+            Post.objects.create(
+                user=request.user,
+                image_key=key,
+                caption=caption,
+                item=item,
+                clothing_size=clothing_size,
+                gender=gender,
+                condition=condition,
+                price=price,
+                pickup_address=pickup_address
+            )
+            messages.success(request, "Post created successfully!")
+
         return redirect('my_posts')
 
-    return render(request, 'create_post.html')
+    return render(request, 'create_post.html', {'post': post})
 
 @login_required
 def delete_post(request, post_id):

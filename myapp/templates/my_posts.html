@@ -17,7 +17,13 @@
 
 {% if posts %}
     {% for post in posts %}
-        <div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px;">
+        <div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px; position:relative;">
+            <!-- Edit button (top right) -->
+            <a href="{% url 'edit_post' post.id %}"
+               style="position:absolute; top:12px; right:12px; width:32px; height:32px; border-radius:50%; background:#89cff0; color:white; display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:1rem; font-weight:bold;">
+                ✎
+            </a>
+
             <!-- Name and date at top left -->
             <p style="text-align:left; margin-bottom:0.5rem;">
                 <strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}
