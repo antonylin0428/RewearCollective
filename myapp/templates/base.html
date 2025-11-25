@@ -83,6 +83,52 @@
       border-top: 2px solid #89cff0;
       margin: 1rem 0;
     }
+
+    /* Style buttons globally */
+    button[type="submit"], input[type="submit"], .btn {
+      background: #89cff0;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Barlow', sans-serif;
+      transition: all 0.2s ease;
+    }
+
+    button[type="submit"]:hover, input[type="submit"]:hover, .btn:hover {
+      background: #6fb8d9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(137, 207, 240, 0.3);
+    }
+
+    /* Style form inputs globally */
+    input[type="text"], input[type="email"], input[type="password"],
+    input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: 'Barlow', sans-serif;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #89cff0;
+      box-shadow: 0 0 0 3px rgba(137, 207, 240, 0.1);
+    }
+
+    /* Style labels */
+    label {
+      font-weight: 600;
+      color: #2f3e2f;
+      margin-bottom: 6px;
+      display: inline-block;
+      font-family: 'Barlow', sans-serif;
+    }
   </style>
 
 </head>

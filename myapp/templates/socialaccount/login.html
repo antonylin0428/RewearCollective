@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<style>
+  /* Hide navigation on this page */
+  nav {
+    display: none !important;
+  }
+
+  /* Center the content */
+  .content {
+    max-width: 500px;
+    margin: 80px auto;
+    text-align: center;
+    padding: 50px;
+    border-radius: 16px;
+  }
+
+  .google-confirm-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 30px;
+  }
+
+  .google-confirm-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #2f3e2f;
+    margin-bottom: 12px;
+    font-family: 'Spectral', serif;
+  }
+
+  .google-confirm-subtitle {
+    font-size: 1rem;
+    color: #6b7280;
+    margin-bottom: 40px;
+    font-family: 'Barlow', sans-serif;
+  }
+
+  .google-continue-btn {
+    background: #89cff0 !important;
+    color: white !important;
+    border: none !important;
+    padding: 14px 40px !important;
+    border-radius: 999px !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    font-family: 'Barlow', sans-serif !important;
+    transition: all 0.2s ease !important;
+    display: inline-block !important;
+    width: auto !important;
+  }
+
+  .google-continue-btn:hover {
+    background: #6fb8d9 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 20px rgba(137, 207, 240, 0.4) !important;
+  }
+</style>
+
+<div style="text-align: center;">
+  <!-- Google Icon -->
+  <div class="google-confirm-icon">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.23 9.21 3.66l6.85-6.85C35.9 2.35 30.47 0 24 0 14.62 0 6.51 5.38 2.62 13.22l7.98 6.19C12.43 13.37 17.74 9.5 24 9.5z"/>
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.14-3.08-.39-4.55H24v9.02h12.99c-.56 2.97-2.25 5.5-4.8 7.19l7.4 5.78C43.03 37.68 47 31.57 47 24.55z"/>
+      <path fill="#FBBC05" d="M10.6 28.03c-.48-1.42-.76-2.94-.76-4.53s.28-3.11.76-4.53l-7.98-6.19C.98 15.39 0 19.09 0 23.5c0 4.41.98 8.11 2.62 11.22l7.98-6.19z"/>
+      <path fill="#34A853" d="M24 47c6.48 0 11.93-2.15 15.91-5.82l-7.4-5.78c-2.11 1.41-4.81 2.24-8.51 2.24-6.26 0-11.57-4.87-12.4-11.31H2.62l-7.98 6.19C6.51 42.62 14.62 47 24 47z"/>
+    </svg>
+  </div>
+
+  <h1 class="google-confirm-title">Sign in with Google</h1>
+  <p class="google-confirm-subtitle">You are about to sign in using your Google account</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="google-continue-btn">
+      Continue with Google
+    </button>
+  </form>
+</div>
+{% endblock %}
