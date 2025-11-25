@@ -11,11 +11,11 @@
     <div style="display:flex; flex-direction:column; gap:1.5rem; margin-top:2rem;">
         {% for post in posts %}
             <div style="background:white; border-radius:10px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
-                <p style="display:flex; align-items:center; gap:8px;">
+                <p style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap; margin-bottom:0.75rem;">
                     {% if post.user.userprofile.profile_img_url %}
-                        <img src="{{ post.user.userprofile.profile_img_url }}" alt="Profile" style="width:32px; height:32px; border-radius:50%; object-fit:cover;">
+                        <img src="{{ post.user.userprofile.profile_img_url }}" alt="Profile" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:50%; object-fit:cover; flex-shrink:0;">
                     {% else %}
-                        <div style="width:32px; height:32px; border-radius:50%; background:#89cff0; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.9rem;">
+                        <div style="width:30px; height:30px; min-width:30px; min-height:30px; border-radius:50%; background:#89cff0; display:inline-flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.85rem; flex-shrink:0; box-sizing:border-box; margin-left:3px;">
                             {{ post.user.userprofile.display_name|first|upper }}
                         </div>
                     {% endif %}
@@ -24,7 +24,7 @@
                 {% if post.item %}
                     <h3 style="margin-top:1rem; font-weight:bold;">{{ post.item }}</h3>
                 {% endif %}
-                
+
                 <img src="{{ post.image_url }}" alt="Post image"
                      style="width:100%; border-radius:10px; margin-top:0.5rem;">
                 {% if post.caption %}

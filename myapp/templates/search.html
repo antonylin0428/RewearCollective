@@ -101,11 +101,11 @@
     {% for post in posts %}
         <div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px;">
             <!-- Name and date at top left -->
-            <p style="text-align:left; margin-bottom:0.5rem; display:flex; align-items:center; gap:8px;">
+            <p style="text-align:left; margin-bottom:1rem; display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
                 {% if post.user.userprofile.profile_img_url %}
-                    <img src="{{ post.user.userprofile.profile_img_url }}" alt="Profile" style="width:32px; height:32px; border-radius:50%; object-fit:cover;">
+                    <img src="{{ post.user.userprofile.profile_img_url }}" alt="Profile" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:50%; object-fit:cover; flex-shrink:0;">
                 {% else %}
-                    <div style="width:32px; height:32px; border-radius:50%; background:#89cff0; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.9rem;">
+                    <div style="width:30px; height:30px; min-width:30px; min-height:30px; margin-bottom: 3px; border-radius:50%; background:#89cff0; display:inline-flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.85rem; flex-shrink:0; box-sizing:border-box; margin-left:3px;">
                         {{ post.user.userprofile.display_name|first|upper }}
                     </div>
                 {% endif %}

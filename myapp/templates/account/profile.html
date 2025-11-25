@@ -201,7 +201,9 @@
         {% if url %}
           <img src="{{ url }}" alt="avatar" class="profile-avatar">
         {% else %}
-          <img src="{% static 'images/default-avatar.png' %}" alt="avatar" class="profile-avatar">
+          <div style="width:110px; height:110px; border-radius:50%; background:#89cff0; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:3rem; border:3px solid #89cff0; box-shadow:0 0 8px rgba(0,0,0,0.12); margin:0 auto 10px;">
+            {{ user.userprofile.display_name|first|upper }}
+          </div>
         {% endif %}
       {% endwith %}
 
