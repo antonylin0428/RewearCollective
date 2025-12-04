@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Chat with {{ other.userprofile.display_name }}</h2>
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+  <h2 style="margin:0;">Chat with {{ other.userprofile.display_name }}</h2>
+  <a href="{% url 'report_user' other.id %}"
+     style="padding:0.5rem 1rem; background:#dc3545; color:white; text-decoration:none; border-radius:5px; font-weight:600; font-size:0.875rem;">
+    Report User
+  </a>
+</div>
 <hr>
 
 <div id="chat-box" style="border:1px solid #ccc; padding:10px; max-height:400px; overflow-y:auto;">

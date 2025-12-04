@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
-from .models import Document, Post, UserProfile
+from .models import Document, Post, UserProfile, UserReport
 from allauth.account.forms import SignupForm
 
 class UserForm(forms.ModelForm):
@@ -74,3 +74,28 @@ class CustomSignupForm(SignupForm):
         user.last_name = self.cleaned_data["last_name"]
         user.save()
         return user
+
+
+class UserReportForm(forms.ModelForm):
+    """
+    Form for users to report other users.
+    """
+    class Meta:
+        model = UserReport
+        fields = ['reason', 'description']
+        widgets = {
+            'reason': forms.Select(attrs={
+                'class': 'form-control',
+                'style': 'width:100%; padding:8px; border-radius:5px; border:1px solid #ccc;'
+            }),
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 5,
+                'placeholder': 'Please provide details about why you are reporting this user...',
+                'style': 'width:100%; padding:8px; border-radius:5px; border:1px solid #ccc;'
+            })
+        }
+        labels = {
+            'reason': 'Reason for Report',
+            'description': 'Description'
+        }

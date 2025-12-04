@@ -16,5 +16,13 @@
 <p><strong>Bio:</strong> {{ profile.bio }}</p>
 <p><strong>Sustainability Interests:</strong> {{ profile.sustainability_interests }}</p>
 
+{% if user.is_authenticated and user != profile.user %}
+<div style="margin-top:2rem;">
+    <a href="{% url 'report_user' profile.user.id %}"
+       style="display:inline-block; padding:0.5rem 1rem; background:#dc3545; color:white; text-decoration:none; border-radius:5px; font-weight:600; transition:background 0.2s;">
+        Report User
+    </a>
+</div>
+{% endif %}
 
 {% endblock %}

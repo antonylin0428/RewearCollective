@@ -8,8 +8,8 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils.html import escape
 
-from .models import UserProfile, Conversation, Message, Post, Document, BorrowRequest
-from .forms import UserProfileForm, BorrowRequestForm
+from .models import UserProfile, Conversation, Message, Post, Document, BorrowRequest, UserReport
+from .forms import UserProfileForm, BorrowRequestForm, UserReportForm
 from allauth.account.forms import AddEmailForm
 import boto3
 from django.conf import settings
@@ -76,6 +76,10 @@ def admin_panel(request):
     student_count = UserProfile.objects.filter(role="Student").count()
     admin_count = UserProfile.objects.filter(role="Admin").count()
 
+    # Get report counts
+    pending_reports_count = UserReport.objects.filter(status='PENDING').count()
+    total_reports_count = UserReport.objects.count()
+
     recent_profiles = (
         UserProfile.objects
         .select_related("user")
@@ -88,6 +92,8 @@ def admin_panel(request):
         "student_count": student_count,
         "admin_count": admin_count,
         "recent_profiles": recent_profiles,
+        "pending_reports_count": pending_reports_count,
+        "total_reports_count": total_reports_count,
     }
     return render(request, "admin_panel.html", ctx)
 
@@ -717,3 +723,106 @@ def search_posts(request):
         'include_unavailable': include_unavailable,
     }
     return render(request, 'search.html', context)
+
+
+@login_required
+def report_user(request, user_id):
+    """
+    Allow users to report another user for inappropriate behavior.
+    GET: Show report form
+    POST: Submit the report
+    """
+    reported_user = get_object_or_404(User, id=user_id)
+
+    # Prevent users from reporting themselves
+    if reported_user == request.user:
+        messages.error(request, "You cannot report yourself.")
+        return redirect('user_profile_view', user_id=user_id)
+
+    if request.method == 'POST':
+        form = UserReportForm(request.POST)
+        if form.is_valid():
+            # Create the report but don't save yet
+            report = form.save(commit=False)
+            report.reporter = request.user
+            report.reported_user = reported_user
+            report.save()
+
+            messages.success(request, f"Your report has been submitted. Our team will review it shortly.")
+            return redirect('user_profile_view', user_id=user_id)
+    else:
+        form = UserReportForm()
+
+    return render(request, 'report_user.html', {
+        'form': form,
+        'reported_user': reported_user
+    })
+
+@login_required
+def review_reports(request):
+    """
+    Admin-only page to review user reports.
+    Shows all pending reports and allows admins to take action.
+    """
+    ok, profile = _require_role(request, "Admin")
+    if not ok:
+        return redirect("feed")
+
+    # Get all reports, ordered by status (PENDING first) and creation date
+    reports = UserReport.objects.select_related('reporter', 'reported_user', 'reviewed_by').all()
+
+    pending_reports = reports.filter(status='PENDING')
+    reviewed_reports = reports.exclude(status='PENDING')
+
+    return render(request, 'review_reports.html', {
+        'pending_reports': pending_reports,
+        'reviewed_reports': reviewed_reports,
+    })
+
+@login_required
+@require_POST
+def delete_reported_user(request, report_id):
+    """
+    Admin-only action to delete a reported user and mark the report as resolved.
+    """
+    ok, profile = _require_role(request, "Admin")
+    if not ok:
+        return redirect("feed")
+
+    report = get_object_or_404(UserReport, id=report_id)
+    reported_user = report.reported_user
+
+    # Delete the reported user (this will cascade and delete all their content)
+    username = reported_user.username
+    reported_user.delete()
+
+    # Update the report status
+    from django.utils import timezone
+    report.status = 'RESOLVED'
+    report.reviewed_by = request.user
+    report.reviewed_at = timezone.now()
+    report.save()
+
+    messages.success(request, f"User '{username}' has been deleted and the report has been marked as resolved.")
+    return redirect('review_reports')
+
+@login_required
+@require_POST
+def dismiss_report(request, report_id):
+    """
+    Admin-only action to dismiss a report without taking action.
+    """
+    ok, profile = _require_role(request, "Admin")
+    if not ok:
+        return redirect("feed")
+
+    report = get_object_or_404(UserReport, id=report_id)
+
+    from django.utils import timezone
+    report.status = 'DISMISSED'
+    report.reviewed_by = request.user
+    report.reviewed_at = timezone.now()
+    report.save()
+
+    messages.success(request, "Report has been dismissed.")
+    return redirect('review_reports')

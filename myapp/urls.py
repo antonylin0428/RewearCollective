@@ -38,4 +38,10 @@ urlpatterns = [
     #search & filter
     path('search/', views.search_posts, name='search_posts'),
 
+    #report user
+    path('report-user/<int:user_id>/', views.report_user, name='report_user'),
+    path('admin/review-reports/', views.review_reports, name='review_reports'),
+    path('admin/delete-user/<int:report_id>/', views.delete_reported_user, name='delete_reported_user'),
+    path('admin/dismiss-report/<int:report_id>/', views.dismiss_report, name='dismiss_report'),
+
 ]

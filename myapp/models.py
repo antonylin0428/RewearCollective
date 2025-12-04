@@ -147,3 +147,37 @@ class BorrowRequest(models.Model):
         default=Status.PENDING,
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class UserReport(models.Model):
+    """
+    Model to track user reports. When a user reports another user,
+    admins can review and take action (including deleting the reported user).
+    """
+    class ReportStatus(models.TextChoices):
+        PENDING = 'PENDING', 'Pending Review'
+        REVIEWED = 'REVIEWED', 'Reviewed'
+        RESOLVED = 'RESOLVED', 'Resolved'
+        DISMISSED = 'DISMISSED', 'Dismissed'
+
+    class ReportReason(models.TextChoices):
+        HARASSMENT = 'HARASSMENT', 'Harassment'
+        SPAM = 'SPAM', 'Spam'
+        INAPPROPRIATE = 'INAPPROPRIATE', 'Inappropriate Content'
+        SCAM = 'SCAM', 'Scam/Fraud'
+        OTHER = 'OTHER', 'Other'
+
+    reporter = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reports_made')
+    reported_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reports_received')
+    reason = models.CharField(max_length=20, choices=ReportReason.choices)
+    description = models.TextField()
+    status = models.CharField(max_length=10, choices=ReportStatus.choices, default=ReportStatus.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='reports_reviewed')
+
+    def __str__(self):
+        return f"{self.reporter.username} reported {self.reported_user.username} - {self.reason}"
+
+    class Meta:
+        ordering = ['-created_at']
