@@ -5,7 +5,6 @@ urlpatterns = [
     path("", views.feed, name = "feed"),
     path("profile/", views.profile_view, name="profile"),
     path("student/", views.student_resources, name="student_resources"),
-    path("admin-panel/", views.admin_panel, name="admin_panel"),
     path('upload/', views.upload_file, name='upload_file'),
     # Messaging
     path("messages/", views.conversations_list, name="messages_conversations"),
@@ -40,13 +39,8 @@ urlpatterns = [
 
     #report user
     path('report-user/<int:user_id>/', views.report_user, name='report_user'),
-    path('admin/review-reports/', views.review_reports, name='review_reports'),
-    path('admin/delete-user/<int:report_id>/', views.delete_reported_user, name='delete_reported_user'),
-    path('admin/dismiss-report/<int:report_id>/', views.dismiss_report, name='dismiss_report'),
 
     #report post
     path('report-post/<int:post_id>/', views.report_post, name='report_post'),
-    path('admin/delete-post/<int:report_id>/', views.delete_reported_post, name='delete_reported_post'),
-    path('admin/dismiss-post-report/<int:report_id>/', views.dismiss_post_report, name='dismiss_post_report'),
 
 ]

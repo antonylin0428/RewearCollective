@@ -62,43 +62,6 @@ def student_resources(request):
     return render(request, "student_resources.html", {"profile": profile})
 
 
-@login_required
-def admin_panel(request):
-    """
-    Admin-only page representing 'admin functionality'.
-    Shows a simple summary of users by role as a stand-in for reports/graphs.
-    """
-    ok, profile = _require_role(request, "Admin")
-    if not ok:
-        return redirect("feed")
-
-    total_users = User.objects.count()
-    student_count = UserProfile.objects.filter(role="Student").count()
-    admin_count = UserProfile.objects.filter(role="Admin").count()
-
-    # Get report counts
-    pending_user_reports_count = UserReport.objects.filter(status='PENDING').count()
-    pending_post_reports_count = PostReport.objects.filter(status='PENDING').count()
-    pending_reports_count = pending_user_reports_count + pending_post_reports_count
-    total_reports_count = UserReport.objects.count() + PostReport.objects.count()
-
-    recent_profiles = (
-        UserProfile.objects
-        .select_related("user")
-        .order_by("-user__date_joined")[:10]
-    )
-
-    ctx = {
-        "profile": profile,
-        "total_users": total_users,
-        "student_count": student_count,
-        "admin_count": admin_count,
-        "recent_profiles": recent_profiles,
-        "pending_reports_count": pending_reports_count,
-        "total_reports_count": total_reports_count,
-    }
-    return render(request, "admin_panel.html", ctx)
-
 def profile_settings(request):
     email_form = AddEmailForm(request.POST or None)
     profile_form = UserProfileForm(request.POST or None, instance=request.user)
@@ -761,81 +724,6 @@ def report_user(request, user_id):
     })
 
 @login_required
-def review_reports(request):
-    """
-    Admin-only page to review user reports and post reports.
-    Shows all pending reports and allows admins to take action.
-    """
-    ok, profile = _require_role(request, "Admin")
-    if not ok:
-        return redirect("feed")
-
-    # Get all user reports
-    user_reports = UserReport.objects.select_related('reporter', 'reported_user', 'reviewed_by').all()
-    pending_user_reports = user_reports.filter(status='PENDING')
-    reviewed_user_reports = user_reports.exclude(status='PENDING')
-
-    # Get all post reports
-    post_reports = PostReport.objects.select_related('reporter', 'reported_post__user', 'reviewed_by').all()
-    pending_post_reports = post_reports.filter(status='PENDING')
-    reviewed_post_reports = post_reports.exclude(status='PENDING')
-
-    return render(request, 'review_reports.html', {
-        'pending_user_reports': pending_user_reports,
-        'reviewed_user_reports': reviewed_user_reports,
-        'pending_post_reports': pending_post_reports,
-        'reviewed_post_reports': reviewed_post_reports,
-    })
-
-@login_required
-@require_POST
-def delete_reported_user(request, report_id):
-    """
-    Admin-only action to delete a reported user and mark the report as resolved.
-    """
-    ok, profile = _require_role(request, "Admin")
-    if not ok:
-        return redirect("feed")
-
-    report = get_object_or_404(UserReport, id=report_id)
-    reported_user = report.reported_user
-
-    # Delete the reported user (this will cascade and delete all their content)
-    username = reported_user.username
-    reported_user.delete()
-
-    # Update the report status
-    from django.utils import timezone
-    report.status = 'RESOLVED'
-    report.reviewed_by = request.user
-    report.reviewed_at = timezone.now()
-    report.save()
-
-    messages.success(request, f"User '{username}' has been deleted and the report has been marked as resolved.")
-    return redirect('review_reports')
-
-@login_required
-@require_POST
-def dismiss_report(request, report_id):
-    """
-    Admin-only action to dismiss a report without taking action.
-    """
-    ok, profile = _require_role(request, "Admin")
-    if not ok:
-        return redirect("feed")
-
-    report = get_object_or_404(UserReport, id=report_id)
-
-    from django.utils import timezone
-    report.status = 'DISMISSED'
-    report.reviewed_by = request.user
-    report.reviewed_at = timezone.now()
-    report.save()
-
-    messages.success(request, "Report has been dismissed.")
-    return redirect('review_reports')
-
-@login_required
 def report_post(request, post_id):
     """
     Allow users to report a post for inappropriate content.
@@ -867,51 +755,3 @@ def report_post(request, post_id):
         'form': form,
         'reported_post': reported_post
     })
-
-@login_required
-@require_POST
-def delete_reported_post(request, report_id):
-    """
-    Admin-only action to delete a reported post and mark the report as resolved.
-    """
-    ok, profile = _require_role(request, "Admin")
-    if not ok:
-        return redirect("feed")
-
-    report = get_object_or_404(PostReport, id=report_id)
-    reported_post = report.reported_post
-
-    # Delete the reported post
-    post_id = reported_post.id
-    reported_post.delete()
-
-    # Update the report status
-    from django.utils import timezone
-    report.status = 'RESOLVED'
-    report.reviewed_by = request.user
-    report.reviewed_at = timezone.now()
-    report.save()
-
-    messages.success(request, f"Post #{post_id} has been deleted and the report has been marked as resolved.")
-    return redirect('review_reports')
-
-@login_required
-@require_POST
-def dismiss_post_report(request, report_id):
-    """
-    Admin-only action to dismiss a post report without taking action.
-    """
-    ok, profile = _require_role(request, "Admin")
-    if not ok:
-        return redirect("feed")
-
-    report = get_object_or_404(PostReport, id=report_id)
-
-    from django.utils import timezone
-    report.status = 'DISMISSED'
-    report.reviewed_by = request.user
-    report.reviewed_at = timezone.now()
-    report.save()
-
-    messages.success(request, "Post report has been dismissed.")
-    return redirect('review_reports')
