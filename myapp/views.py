@@ -70,7 +70,7 @@ def admin_panel(request):
     """
     ok, profile = _require_role(request, "Admin")
     if not ok:
-        return redirect("dashboard")
+        return redirect("feed")
 
     total_users = User.objects.count()
     student_count = UserProfile.objects.filter(role="Student").count()
