@@ -44,4 +44,9 @@ urlpatterns = [
     path('admin/delete-user/<int:report_id>/', views.delete_reported_user, name='delete_reported_user'),
     path('admin/dismiss-report/<int:report_id>/', views.dismiss_report, name='dismiss_report'),
 
+    #report post
+    path('report-post/<int:post_id>/', views.report_post, name='report_post'),
+    path('admin/delete-post/<int:report_id>/', views.delete_reported_post, name='delete_reported_post'),
+    path('admin/dismiss-post-report/<int:report_id>/', views.dismiss_post_report, name='dismiss_post_report'),
+
 ]

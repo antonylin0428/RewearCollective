@@ -85,6 +85,16 @@
                 </form>
 
                 <p>{{ post.num_saves }} students have saved this item</p>
+
+                <!-- Report Post (only show if not the user's own post) -->
+                {% if post.user != user %}
+                <div style="text-align:right;">
+                    <a href="{% url 'report_post' post.id %}"
+                       style="font-size:0.75rem; color:#dc3545; text-decoration:underline;">
+                        Report
+                    </a>
+                </div>
+                {% endif %}
             </div>
         {% endfor %}
     </div>

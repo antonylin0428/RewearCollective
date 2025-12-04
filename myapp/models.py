@@ -181,3 +181,37 @@ class UserReport(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+
+class PostReport(models.Model):
+    """
+    Model to track post reports. When a user reports a post,
+    admins can review and take action (including deleting the post).
+    """
+    class ReportStatus(models.TextChoices):
+        PENDING = 'PENDING', 'Pending Review'
+        REVIEWED = 'REVIEWED', 'Reviewed'
+        RESOLVED = 'RESOLVED', 'Resolved'
+        DISMISSED = 'DISMISSED', 'Dismissed'
+
+    class ReportReason(models.TextChoices):
+        SPAM = 'SPAM', 'Spam'
+        INAPPROPRIATE = 'INAPPROPRIATE', 'Inappropriate Content'
+        MISLEADING = 'MISLEADING', 'Misleading/False Information'
+        OFFENSIVE = 'OFFENSIVE', 'Offensive Content'
+        OTHER = 'OTHER', 'Other'
+
+    reporter = models.ForeignKey(User, on_delete=models.CASCADE, related_name='post_reports_made')
+    reported_post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='reports')
+    reason = models.CharField(max_length=20, choices=ReportReason.choices)
+    description = models.TextField()
+    status = models.CharField(max_length=10, choices=ReportStatus.choices, default=ReportStatus.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='post_reports_reviewed')
+
+    def __str__(self):
+        return f"{self.reporter.username} reported post {self.reported_post.id} - {self.reason}"
+
+    class Meta:
+        ordering = ['-created_at']

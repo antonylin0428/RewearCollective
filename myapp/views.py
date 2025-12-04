@@ -8,8 +8,8 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils.html import escape
 
-from .models import UserProfile, Conversation, Message, Post, Document, BorrowRequest, UserReport
-from .forms import UserProfileForm, BorrowRequestForm, UserReportForm
+from .models import UserProfile, Conversation, Message, Post, Document, BorrowRequest, UserReport, PostReport
+from .forms import UserProfileForm, BorrowRequestForm, UserReportForm, PostReportForm
 from allauth.account.forms import AddEmailForm
 import boto3
 from django.conf import settings
@@ -77,8 +77,10 @@ def admin_panel(request):
     admin_count = UserProfile.objects.filter(role="Admin").count()
 
     # Get report counts
-    pending_reports_count = UserReport.objects.filter(status='PENDING').count()
-    total_reports_count = UserReport.objects.count()
+    pending_user_reports_count = UserReport.objects.filter(status='PENDING').count()
+    pending_post_reports_count = PostReport.objects.filter(status='PENDING').count()
+    pending_reports_count = pending_user_reports_count + pending_post_reports_count
+    total_reports_count = UserReport.objects.count() + PostReport.objects.count()
 
     recent_profiles = (
         UserProfile.objects
@@ -761,22 +763,28 @@ def report_user(request, user_id):
 @login_required
 def review_reports(request):
     """
-    Admin-only page to review user reports.
+    Admin-only page to review user reports and post reports.
     Shows all pending reports and allows admins to take action.
     """
     ok, profile = _require_role(request, "Admin")
     if not ok:
         return redirect("feed")
 
-    # Get all reports, ordered by status (PENDING first) and creation date
-    reports = UserReport.objects.select_related('reporter', 'reported_user', 'reviewed_by').all()
+    # Get all user reports
+    user_reports = UserReport.objects.select_related('reporter', 'reported_user', 'reviewed_by').all()
+    pending_user_reports = user_reports.filter(status='PENDING')
+    reviewed_user_reports = user_reports.exclude(status='PENDING')
 
-    pending_reports = reports.filter(status='PENDING')
-    reviewed_reports = reports.exclude(status='PENDING')
+    # Get all post reports
+    post_reports = PostReport.objects.select_related('reporter', 'reported_post__user', 'reviewed_by').all()
+    pending_post_reports = post_reports.filter(status='PENDING')
+    reviewed_post_reports = post_reports.exclude(status='PENDING')
 
     return render(request, 'review_reports.html', {
-        'pending_reports': pending_reports,
-        'reviewed_reports': reviewed_reports,
+        'pending_user_reports': pending_user_reports,
+        'reviewed_user_reports': reviewed_user_reports,
+        'pending_post_reports': pending_post_reports,
+        'reviewed_post_reports': reviewed_post_reports,
     })
 
 @login_required
@@ -825,4 +833,85 @@ def dismiss_report(request, report_id):
     report.save()
 
     messages.success(request, "Report has been dismissed.")
+    return redirect('review_reports')
+
+@login_required
+def report_post(request, post_id):
+    """
+    Allow users to report a post for inappropriate content.
+    GET: Show report form
+    POST: Submit the report
+    """
+    reported_post = get_object_or_404(Post, id=post_id)
+
+    # Prevent users from reporting their own posts
+    if reported_post.user == request.user:
+        messages.error(request, "You cannot report your own post.")
+        return redirect('feed')
+
+    if request.method == 'POST':
+        form = PostReportForm(request.POST)
+        if form.is_valid():
+            # Create the report but don't save yet
+            report = form.save(commit=False)
+            report.reporter = request.user
+            report.reported_post = reported_post
+            report.save()
+
+            messages.success(request, f"Your report has been submitted. Our team will review it shortly.")
+            return redirect('feed')
+    else:
+        form = PostReportForm()
+
+    return render(request, 'report_post.html', {
+        'form': form,
+        'reported_post': reported_post
+    })
+
+@login_required
+@require_POST
+def delete_reported_post(request, report_id):
+    """
+    Admin-only action to delete a reported post and mark the report as resolved.
+    """
+    ok, profile = _require_role(request, "Admin")
+    if not ok:
+        return redirect("feed")
+
+    report = get_object_or_404(PostReport, id=report_id)
+    reported_post = report.reported_post
+
+    # Delete the reported post
+    post_id = reported_post.id
+    reported_post.delete()
+
+    # Update the report status
+    from django.utils import timezone
+    report.status = 'RESOLVED'
+    report.reviewed_by = request.user
+    report.reviewed_at = timezone.now()
+    report.save()
+
+    messages.success(request, f"Post #{post_id} has been deleted and the report has been marked as resolved.")
+    return redirect('review_reports')
+
+@login_required
+@require_POST
+def dismiss_post_report(request, report_id):
+    """
+    Admin-only action to dismiss a post report without taking action.
+    """
+    ok, profile = _require_role(request, "Admin")
+    if not ok:
+        return redirect("feed")
+
+    report = get_object_or_404(PostReport, id=report_id)
+
+    from django.utils import timezone
+    report.status = 'DISMISSED'
+    report.reviewed_by = request.user
+    report.reviewed_at = timezone.now()
+    report.save()
+
+    messages.success(request, "Post report has been dismissed.")
     return redirect('review_reports')
