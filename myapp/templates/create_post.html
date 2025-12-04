@@ -50,7 +50,13 @@
     <br><br>
 
     <label for="price" style="font-weight:bold;">Price ($):</label><br>
-    <input type="number" name="price" step="0.01" value="{{ post.price|default:'' }}" style="width:100%; padding:8px;"><br><br>
+    <div style="position:relative; display:inline-block; width:100%;">
+      <span style="position:absolute; left:8px; top:50%; transform:translateY(-50%); color:#666;">$</span>
+      <input type="number" name="price" step="0.01" value="{{ post.price|default:'' }}"
+             placeholder="0.00"
+             style="width:100%; padding:8px 8px 8px 20px; border-radius:5px; border:1px solid #ccc;">
+    </div>
+    <br><br>
 
     <label for="pickup_address" style="font-weight:bold;">Pickup address:</label><br>
     <input type="text"

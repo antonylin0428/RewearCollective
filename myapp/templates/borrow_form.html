@@ -21,7 +21,13 @@
 
   <p>
     <label for="{{ form.price.id_for_label }}"><strong>{{ form.price.label }}</strong></label><br>
-    {{ form.price }}
+    <div style="position:relative; display:inline-block;">
+      <span style="position:absolute; left:8px; top:50%; transform:translateY(-50%); color:#666;">$</span>
+      <input type="number" name="price" step="0.01" min="0" placeholder="0.00"
+             style="padding-left:20px; padding:6px 6px 6px 20px;"
+             id="{{ form.price.id_for_label }}"
+             value="{{ form.price.value|default:'' }}">
+    </div>
     {% if form.price.errors %}<br><small style="color:#c00;">{{ form.price.errors|join:", " }}</small>{% endif %}
   </p>
 
