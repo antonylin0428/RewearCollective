@@ -755,3 +755,10 @@ def report_post(request, post_id):
         'form': form,
         'reported_post': reported_post
     })
+
+
+def custom_404_handler(request, exception):
+    """
+    Custom 404 handler that redirects to the feed page.
+    """
+    return redirect('feed')
