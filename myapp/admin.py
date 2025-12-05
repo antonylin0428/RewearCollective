@@ -38,7 +38,6 @@ class UserReportAdmin(admin.ModelAdmin):
     def status_badge(self, obj):
         colors = {
             'PENDING': '#ffc107',
-            'REVIEWED': '#17a2b8',
             'RESOLVED': '#28a745',
             'DISMISSED': '#6c757d',
         }
@@ -49,11 +48,7 @@ class UserReportAdmin(admin.ModelAdmin):
         )
     status_badge.short_description = "Status"
 
-    actions = ['mark_as_reviewed', 'mark_as_resolved', 'mark_as_dismissed']
-
-    def mark_as_reviewed(self, request, queryset):
-        queryset.update(status='REVIEWED', reviewed_by=request.user)
-    mark_as_reviewed.short_description = "Mark selected reports as Reviewed"
+    actions = ['mark_as_resolved', 'mark_as_dismissed']
 
     def mark_as_resolved(self, request, queryset):
         queryset.update(status='RESOLVED', reviewed_by=request.user)
@@ -69,11 +64,14 @@ class PostReportAdmin(admin.ModelAdmin):
     list_display = ("id", "reporter", "reported_post_info", "reason", "status_badge", "created_at")
     list_filter = ("status", "reason", "created_at")
     search_fields = ("reporter__username", "reported_post__user__username", "description")
-    readonly_fields = ("created_at", "reviewed_at")
+    readonly_fields = ("created_at", "reviewed_at", "post_preview")
 
     fieldsets = (
         ("Report Information", {
             "fields": ("reporter", "reported_post", "reason", "description")
+        }),
+        ("Post Preview", {
+            "fields": ("post_preview",)
         }),
         ("Status", {
             "fields": ("status", "reviewed_by", "reviewed_at")
@@ -87,10 +85,29 @@ class PostReportAdmin(admin.ModelAdmin):
         return f"Post #{obj.reported_post.id} by {obj.reported_post.user.username}"
     reported_post_info.short_description = "Reported Post"
 
+    def post_preview(self, obj):
+        post = obj.reported_post
+        html = f"""
+        <div style="border: 1px solid #ddd; padding: 15px; border-radius: 5px; max-width: 600px;">
+            <h3 style="margin-top: 0;">Post #{post.id}</h3>
+            <p><strong>Posted by:</strong> {post.user.username}</p>
+            {f'<p><strong>Item:</strong> {post.item}</p>' if post.item else ''}
+            {f'<p><strong>Caption:</strong> {post.caption}</p>' if post.caption else ''}
+            {f'<p><strong>Size:</strong> {post.clothing_size}</p>' if post.clothing_size else ''}
+            {f'<p><strong>Gender:</strong> {post.gender}</p>' if post.gender else ''}
+            {f'<p><strong>Condition:</strong> {post.condition}</p>' if post.condition else ''}
+            {f'<p><strong>Price:</strong> ${post.price}</p>' if post.price else ''}
+            {f'<p><strong>Pickup Address:</strong> {post.pickup_address}</p>' if post.pickup_address else ''}
+            <p><strong>Image:</strong></p>
+            <img src="{post.image_url()}" style="max-width: 400px; border-radius: 5px;" />
+        </div>
+        """
+        return format_html(html)
+    post_preview.short_description = "Post Details"
+
     def status_badge(self, obj):
         colors = {
             'PENDING': '#ffc107',
-            'REVIEWED': '#17a2b8',
             'RESOLVED': '#28a745',
             'DISMISSED': '#6c757d',
         }
@@ -101,11 +118,7 @@ class PostReportAdmin(admin.ModelAdmin):
         )
     status_badge.short_description = "Status"
 
-    actions = ['mark_as_reviewed', 'mark_as_resolved', 'mark_as_dismissed']
-
-    def mark_as_reviewed(self, request, queryset):
-        queryset.update(status='REVIEWED', reviewed_by=request.user)
-    mark_as_reviewed.short_description = "Mark selected reports as Reviewed"
+    actions = ['mark_as_resolved', 'mark_as_dismissed']
 
     def mark_as_resolved(self, request, queryset):
         queryset.update(status='RESOLVED', reviewed_by=request.user)

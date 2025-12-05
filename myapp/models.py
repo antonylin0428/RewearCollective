@@ -156,7 +156,6 @@ class UserReport(models.Model):
     """
     class ReportStatus(models.TextChoices):
         PENDING = 'PENDING', 'Pending Review'
-        REVIEWED = 'REVIEWED', 'Reviewed'
         RESOLVED = 'RESOLVED', 'Resolved'
         DISMISSED = 'DISMISSED', 'Dismissed'
 
@@ -190,7 +189,6 @@ class PostReport(models.Model):
     """
     class ReportStatus(models.TextChoices):
         PENDING = 'PENDING', 'Pending Review'
-        REVIEWED = 'REVIEWED', 'Reviewed'
         RESOLVED = 'RESOLVED', 'Resolved'
         DISMISSED = 'DISMISSED', 'Dismissed'
 
