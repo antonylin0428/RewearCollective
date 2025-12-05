@@ -23,6 +23,10 @@ class UserReportAdmin(admin.ModelAdmin):
     search_fields = ("reporter__username", "reported_user__username", "description")
     readonly_fields = ("created_at", "reviewed_at")
 
+    def has_delete_permission(self, request, obj=None):
+        # Prevent deletion of reports themselves
+        return False
+
     fieldsets = (
         ("Report Information", {
             "fields": ("reporter", "reported_user", "reason", "description")
@@ -48,14 +52,25 @@ class UserReportAdmin(admin.ModelAdmin):
         )
     status_badge.short_description = "Status"
 
-    actions = ['mark_as_resolved', 'mark_as_dismissed']
+    actions = ['delete_reported_users', 'mark_as_dismissed']
 
-    def mark_as_resolved(self, request, queryset):
-        queryset.update(status='RESOLVED', reviewed_by=request.user)
-    mark_as_resolved.short_description = "Mark selected reports as Resolved"
+    def delete_reported_users(self, request, queryset):
+        from django.utils import timezone
+        count = 0
+        for report in queryset:
+            if report.reported_user:
+                report.reported_user.delete()
+                report.status = 'RESOLVED'
+                report.reviewed_by = request.user
+                report.reviewed_at = timezone.now()
+                report.save()
+                count += 1
+        self.message_user(request, f"{count} user(s) have been deleted and reports marked as resolved.")
+    delete_reported_users.short_description = "Delete reported users and mark as Resolved"
 
     def mark_as_dismissed(self, request, queryset):
-        queryset.update(status='DISMISSED', reviewed_by=request.user)
+        from django.utils import timezone
+        queryset.update(status='DISMISSED', reviewed_by=request.user, reviewed_at=timezone.now())
     mark_as_dismissed.short_description = "Mark selected reports as Dismissed"
 
 
@@ -65,6 +80,10 @@ class PostReportAdmin(admin.ModelAdmin):
     list_filter = ("status", "reason", "created_at")
     search_fields = ("reporter__username", "reported_post__user__username", "description")
     readonly_fields = ("created_at", "reviewed_at", "post_preview")
+
+    def has_delete_permission(self, request, obj=None):
+        # Prevent deletion of reports themselves
+        return False
 
     fieldsets = (
         ("Report Information", {
@@ -118,13 +137,24 @@ class PostReportAdmin(admin.ModelAdmin):
         )
     status_badge.short_description = "Status"
 
-    actions = ['mark_as_resolved', 'mark_as_dismissed']
+    actions = ['delete_reported_posts', 'mark_as_dismissed']
 
-    def mark_as_resolved(self, request, queryset):
-        queryset.update(status='RESOLVED', reviewed_by=request.user)
-    mark_as_resolved.short_description = "Mark selected reports as Resolved"
+    def delete_reported_posts(self, request, queryset):
+        from django.utils import timezone
+        count = 0
+        for report in queryset:
+            if report.reported_post:
+                report.reported_post.delete()
+                report.status = 'RESOLVED'
+                report.reviewed_by = request.user
+                report.reviewed_at = timezone.now()
+                report.save()
+                count += 1
+        self.message_user(request, f"{count} post(s) have been deleted and reports marked as resolved.")
+    delete_reported_posts.short_description = "Delete reported posts and mark as Resolved"
 
     def mark_as_dismissed(self, request, queryset):
-        queryset.update(status='DISMISSED', reviewed_by=request.user)
+        from django.utils import timezone
+        queryset.update(status='DISMISSED', reviewed_by=request.user, reviewed_at=timezone.now())
     mark_as_dismissed.short_description = "Mark selected reports as Dismissed"
 
