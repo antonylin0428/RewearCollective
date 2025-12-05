@@ -59,11 +59,13 @@ class UserReportAdmin(admin.ModelAdmin):
         count = 0
         for report in queryset:
             if report.reported_user:
-                report.reported_user.delete()
+                # Update report status BEFORE deleting the user
                 report.status = 'RESOLVED'
                 report.reviewed_by = request.user
                 report.reviewed_at = timezone.now()
                 report.save()
+                # Now delete the user
+                report.reported_user.delete()
                 count += 1
         self.message_user(request, f"{count} user(s) have been deleted and reports marked as resolved.")
     delete_reported_users.short_description = "Delete reported users and mark as Resolved"
@@ -144,11 +146,13 @@ class PostReportAdmin(admin.ModelAdmin):
         count = 0
         for report in queryset:
             if report.reported_post:
-                report.reported_post.delete()
+                # Update report status BEFORE deleting the post
                 report.status = 'RESOLVED'
                 report.reviewed_by = request.user
                 report.reviewed_at = timezone.now()
                 report.save()
+                # Now delete the post
+                report.reported_post.delete()
                 count += 1
         self.message_user(request, f"{count} post(s) have been deleted and reports marked as resolved.")
     delete_reported_posts.short_description = "Delete reported posts and mark as Resolved"
