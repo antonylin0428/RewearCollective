@@ -21,9 +21,6 @@
                     {% endif %}
                     <span><strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</span>
                 </p>
-                {% if post.item %}
-                    <h3 style="margin-top:1rem; font-weight:bold;">{{ post.item }}</h3>
-                {% endif %}
 
                 <img src="{{ post.image_url }}" alt="Post image"
                      style="width:100%; border-radius:10px; margin-top:0.5rem;">

@@ -30,3 +30,6 @@ urlpatterns = [
     path("users/", views.user_list, name="user_list"),
     path("users/<int:user_id>/", views.user_profile_view, name="user_profile_view"),
 ]
+
+# Custom 404 handler
+handler404 = 'myapp.views.custom_404_handler'
