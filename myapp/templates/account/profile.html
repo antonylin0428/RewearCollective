@@ -224,11 +224,28 @@
 
     <!-- Upload new profile image -->
     <div class="profile-section-title">Profile image</div>
-    <form method="post" action="{% url 'upload_profile_img' %}" enctype="multipart/form-data" class="profile-upload">
+    <form id="profile-img-form"
+        method="post"
+        action="{% url 'upload_profile_img' %}"
+        enctype="multipart/form-data"
+        class="profile-upload">
       {% csrf_token %}
-      <input type="file" name="file" accept="image/*">
-      <button type="submit" class="btn-green">Upload Profile Picture</button>
+
+      <!-- HIDDEN file input -->
+      <input type="file"
+            id="profile-img-input"
+            name="file"
+            accept="image/*"
+            style="display:none;">
+
+      <!-- Visible blue button that triggers file picker -->
+      <button type="button"
+              id="upload-profile-btn"
+              class="btn-green">
+        Upload Profile Picture
+      </button>
     </form>
+
 
     <hr style="border:none;border-top:1px solid #e5e7eb;margin: 16px 0 12px;">
 
@@ -295,5 +312,27 @@
     </form>
   </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const fileInput = document.getElementById('profile-img-input');
+    const uploadBtn = document.getElementById('upload-profile-btn');
+    const form     = document.getElementById('profile-img-form');
+
+    if (!fileInput || !uploadBtn || !form) return;
+
+    // When blue button clicked → open hidden file picker
+    uploadBtn.addEventListener('click', function () {
+      fileInput.click();
+    });
+
+    // When a file is chosen → auto-submit the form
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files.length > 0) {
+        form.submit();
+      }
+    });
+  });
+</script>
 
 {% endblock %}
