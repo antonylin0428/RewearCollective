@@ -54,6 +54,21 @@
     </select>
   </div>
 
+  <!-- Clothing -->
+  <div style="flex:1;min-width:160px;">
+    <label style="font-weight:bold;font-size:0.85rem;">Clothing</label><br>
+    <select name="item" style="width:100%;padding:6px 8px;border-radius:6px;border:1px solid:#ccc;">
+      <option value="">Any</option>
+      <option value="Tops"     {% if item_filter == 'Tops' %}selected{% endif %}>Shirts</option>
+      <option value="Pants"         {% if item_filter == 'Pants' %}selected{% endif %}>Pants</option>
+      <option value="Skirts"         {% if item_filter == 'Skirts' %}selected{% endif %}>Skirts</option>
+      <option value="Dresses" {% if item_filter == 'Dresses' %}selected{% endif %}>Dresses</option>
+      <option value="Coats/Sweaters" {% if item_filter == 'Coats/Sweaters' %}selected{% endif %}>Coats/Sweaters</option>
+      <option value="Shoes" {% if item_filter == 'Shoes' %}selected{% endif %}>Shoes</option>
+      <option value="Other" {% if item_filter == 'Other' %}selected{% endif %}>Other</option>
+    </select>
+  </div>
+
   <!-- Price range -->
   <div style="display: flex; gap: 20px; align-items: flex-end; margin-top: 1rem;">
     
@@ -126,10 +141,6 @@
 
                 <!-- Details on the right -->
                 <div style="text-align:left;">
-                    {% if post.item %}
-                        <h3 style="margin-top:0; font-weight:bold;">{{ post.item }}</h3>
-                    {% endif %}
-
                     {% if post.caption %}
                         <p>{{ post.caption }}</p>
                     {% endif %}
