@@ -111,6 +111,12 @@ def profile_view(request):
         profile.bio = request.POST.get("bio")
         profile.sustainability_interests = request.POST.get("sustainability_interests")
         profile.save()
+        
+        #flash success message
+        messages.success(request, "Profile updated successfully.")
+
+        #redirect back to this profile page (same as upload_profile_img)
+        return redirect("profile")
 
         return redirect("account_profile")
 
