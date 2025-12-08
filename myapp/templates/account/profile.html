@@ -184,10 +184,14 @@
   {% if messages %}
     <div class="profile-messages">
       {% for message in messages %}
+      {% if "You have signed out." in message.message or "Successfully signed in as" in message.message %}
+        {# Do nothing — skip these messages #}
+      {% else %}
         <div class="profile-alert">
           {{ message }}
         </div>
-      {% endfor %}
+      {% endif %}
+    {% endfor %}
     </div>
   {% endif %}
 
