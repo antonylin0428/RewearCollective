@@ -20,6 +20,19 @@
     {% endif %}
     <input type="file" name="image" accept="image/*" {% if not post %}required{% endif %} style="margin-top:0.5rem;"><br><br>
 
+    <label for="item" style="font-weight:bold;">Item:</label><br>
+    <select name="item" style="width:100%; padding:8px;">
+        <option value="">Select Item</option>
+        <option value="Tops" {% if post.item == 'Tops' %}selected{% endif %}>Shirts</option>
+        <option value="Pants" {% if post.item == 'Pants' %}selected{% endif %}>Pants</option>
+        <option value="Skirts" {% if post.item == 'Skirts' %}selected{% endif %}>Skirts</option>
+        <option value="Dresses" {% if post.item == 'Dresses' %}selected{% endif %}>Dresses</option>
+        <option value="Coats/Sweaters" {% if post.item == 'Coats/Sweaters' %}selected{% endif %}>Coats/Sweaters</option>
+        <option value="Shoes" {% if post.item == 'Shoes' %}selected{% endif %}>Shoes</option>
+        <option value="Other" {% if post.item == 'Other' %}selected{% endif %}>Other</option>
+    </select>
+    <br><br>
+
     <label for="clothing_size" style="font-weight:bold;">Clothing Size:</label><br>
     <select name="clothing_size" style="width:100%; padding:8px;">
         <option value="">Select Size</option>

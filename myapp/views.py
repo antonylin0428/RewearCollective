@@ -648,6 +648,7 @@ def search_posts(request):
     size_filter    = request.GET.get('size', '')
     gender_filter  = request.GET.get('gender', '')
     cond_filter    = request.GET.get('condition', '')
+    item_filter    = request.GET.get('item', '')
     min_price      = request.GET.get('min_price', '')
     max_price      = request.GET.get('max_price', '')
     include_unavailable = request.GET.get('include_unavailable', '')  # "on" when checkbox checked
@@ -677,6 +678,9 @@ def search_posts(request):
     if cond_filter:
         posts = posts.filter(condition=cond_filter)
 
+    if item_filter:
+        posts = posts.filter(item=item_filter)
+
     if min_price:
         posts = posts.filter(price__gte=min_price)
 
@@ -689,6 +693,7 @@ def search_posts(request):
         'size_filter': size_filter,
         'gender_filter': gender_filter,
         'cond_filter': cond_filter,
+        'item_filter': item_filter,
         'min_price': min_price,
         'max_price': max_price,
         'include_unavailable': include_unavailable,
@@ -761,3 +766,10 @@ def report_post(request, post_id):
         'form': form,
         'reported_post': reported_post
     })
+
+
+def custom_404_handler(request, exception):
+    """
+    Custom 404 handler that redirects to the feed page.
+    """
+    return redirect('feed')
