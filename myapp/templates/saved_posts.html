@@ -5,63 +5,75 @@
 <hr>
 
 {% if posts %}
-    {% for post in posts %}
-        <div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px;">
-            <!-- Name at top left -->
-            <p style="text-align:left; margin-bottom:0.5rem; display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
-                {% if post.user.userprofile.profile_img_url %}
-                    <img src="{{ post.user.userprofile.profile_img_url }}" alt="Profile" style="width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0;">
-                {% else %}
-                    <div style="width:32px; height:32px; border-radius:50%; margin-bottom: 3px;background:#89cff0; display:inline-flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.9rem; flex-shrink:0;">
-                        {{ post.user.userprofile.display_name|first|upper }}
-                    </div>
-                {% endif %}
-                <strong>{{ post.user.userprofile.display_name }}</strong>
-            </p>
+{% for post in posts %}
+<div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px;">
+    <!-- Name at top left -->
+    <p style="text-align:left; margin-bottom:0.5rem; display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+        {% if post.user.userprofile.profile_img_url %}
+        <img src="{{ post.user.userprofile.profile_img_url }}" alt="Profile"
+            style="width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0;">
+        {% else %}
+    <div
+        style="width:32px; height:32px; border-radius:50%; margin-bottom: 3px;background:#89cff0; display:inline-flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.9rem; flex-shrink:0;">
+        {{ post.user.userprofile.display_name|first|upper }}
+    </div>
+    {% endif %}
+    <strong>{{ post.user.userprofile.display_name }}</strong>
+    </p>
 
-            <!-- Main content: image left, details right -->
-            <div style="display:flex; gap:1.5rem;">
-                <!-- Image with availability badge -->
-                <div style="position:relative; flex-shrink:0; width:200px;">
-                    <img src="{{ post.image_url }}" style="width:100%; border-radius:8px;">
-                    {% if post.is_available %}
-                        <span style="position:absolute; top:8px; right:8px; background:green; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Available</span>
-                    {% else %}
-                        <span style="position:absolute; top:8px; right:8px; background:red; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Unavailable</span>
-                    {% endif %}
-                </div>
-
-                <!-- Details on the right -->
-                <div style="text-align:left;">
-                    <p>{{ post.caption }}</p>
-                    <p><strong>Size:</strong> {{ post.clothing_size }}</p>
-                    <p><strong>Gender:</strong> {{ post.gender }}</p>
-                    <p><strong>Condition:</strong> {{ post.condition }}</p>
-                    <p><strong>Price:</strong> ${{ post.price }}</p>
-                    <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
-                    <p>{{ post.num_saves }} saved this</p>
-
-                    <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
-                        {% csrf_token %}
-                        <button type="submit"
-                            style="background:#89cff0;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
-                            Unsave
-                        </button>
-                    </form>
-
-                    <!-- Borrow Item-->
-                    <form action="{% url 'borrow_item' post.id %}" method="GET" style="display:inline;">
-                        <button type="submit"
-                            style="background:#f93822;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
-                            Borrow Item
-                        </button>
-                    </form>
-                </div>
-            </div>
+    <!-- Main content: image left, details right -->
+    <div style="display:flex; gap:1.5rem;">
+        <!-- Image with availability badge -->
+        <div style="position:relative; flex-shrink:0; width:200px;">
+            <img src="{{ post.image_url }}" style="width:100%; border-radius:8px;">
+            {% if post.is_available %}
+            <span
+                style="position:absolute; top:8px; right:8px; background:green; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Available</span>
+            {% else %}
+            <span
+                style="position:absolute; top:8px; right:8px; background:red; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Unavailable</span>
+            {% endif %}
         </div>
-    {% endfor %}
-{% else %}
-    <p>You have no saved posts.</p>
-{% endif %}
 
-{% endblock %}
+        <!-- Details on the right -->
+        <div style="text-align:left;">
+            <p>{{ post.caption }}</p>
+            <p><strong>Size:</strong> {{ post.clothing_size }}</p>
+            <p><strong>Gender:</strong> {{ post.gender }}</p>
+            <p><strong>Condition:</strong> {{ post.condition }}</p>
+            <p><strong>Price:</strong> ${{ post.price }}</p>
+            <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
+            <p>{{ post.num_saves }} saved this</p>
+
+            <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit"
+                    style="background:#89cff0;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
+                    Unsave
+                </button>
+            </form>
+
+            <!-- Borrow Item-->
+            <form action="{% url 'borrow_item' post.id %}" method="GET" style="display:inline;">
+                <button type="submit"
+                    style="background:#f93822;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
+                    Borrow Item
+                </button>
+            </form>
+
+            <!-- Report Post (only show if not the user's own post) -->
+            {% if post.user != user %}
+            <div style="text-align:right;">
+                <a href="{% url 'report_post' post.id %}"
+                    style="font-size:0.75rem; color:#dc3545; text-decoration:underline;">
+                    Report
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p>You have no saved posts.</p>
+    {% endif %}
+    {% endblock %}

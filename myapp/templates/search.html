@@ -200,6 +200,15 @@
                             Borrow Item
                         </button>
                     </form>
+                    <!-- Report Post (only show if not the user's own post) -->
+                    {% if post.user != user %}
+                        <div style="text-align:right;">
+                            <a href="{% url 'report_post' post.id %}"
+                                style="font-size:0.75rem; color:#dc3545; text-decoration:underline;">
+                                Report
+                            </a>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
