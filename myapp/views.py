@@ -485,10 +485,11 @@ def user_list(request):
 def user_profile_view(request, user_id):
     other_user = get_object_or_404(User, id=user_id)
     profile = other_user.userprofile
-
+    posts = Post.objects.filter(user=other_user).order_by('-created_at')
     return render(request, "user_profile_view.html", {
         "other_user": other_user,
-        "profile": profile
+        "profile": profile,
+        "posts": posts
     })
 
 @login_required

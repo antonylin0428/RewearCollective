@@ -25,4 +25,72 @@
 </div>
 {% endif %}
 
+<hr>
+<h3 style="text-align:center; margin-top:2rem;">Posts by {{ profile.display_name }}</h3>
+
+{% if posts %}
+    {% for post in posts %}
+        <div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px; position:relative;">
+            <!-- Name and date -->
+            <p style="text-align:left; margin-bottom:0.5rem; display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+                {% if post.user.userprofile.profile_img_url %}
+                    <img src="{{ post.user.userprofile.profile_img_url }}" alt="Profile" style="width:32px; height:32px; border-radius:50%; object-fit:cover;">
+                {% else %}
+                    <div style="width:30px; height:30px; border-radius:50%; background:#89cff0; display:inline-flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.85rem;">
+                        {{ post.user.userprofile.display_name|first|upper }}
+                    </div>
+                {% endif %}
+                <span><strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</span>
+            </p>
+
+            <!-- Main content -->
+            <div style="display:flex; gap:1.5rem;">
+                <!-- Image -->
+                <div style="flex-shrink:0; width:200px; position:relative;">
+                    <img src="{{ post.image_url }}" alt="Post image" style="width:100%; border-radius:8px;">
+                    {% if post.is_available %}
+                        <span style="position:absolute; top:8px; right:8px; background:green; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Available</span>
+                    {% else %}
+                        <span style="position:absolute; top:8px; right:8px; background:red; color:white; padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">Unavailable</span>
+                    {% endif %}
+                </div>
+                
+
+                <!-- Details -->
+                <div style="text-align:left;">
+                    {% if post.caption %}
+                        <p>{{ post.caption }}</p>
+                    {% endif %}
+                    {% if post.clothing_size %}
+                        <p><strong>Size:</strong> {{ post.clothing_size }}</p>
+                    {% endif %}
+                    {% if post.gender %}
+                        <p><strong>Gender:</strong> {{ post.gender }}</p>
+                    {% endif %}
+                    {% if post.condition %}
+                        <p><strong>Condition:</strong> {{ post.condition }}</p>
+                    {% endif %}
+                    {% if post.price %}
+                        <p><strong>Price:</strong> ${{ post.price }}</p>
+                    {% endif %}
+                    {% if post.pickup_address %}
+                        <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <!-- Report Post (only show if not the user's own post) -->
+            {% if post.user != user %}
+            <div style="text-align:center; margin-top:1rem;">
+                <a href="{% url 'report_post' post.id %}"
+                    style="font-size:0.75rem; color:#dc3545; text-decoration:underline;">
+                    Report
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% else %}
+    <p style="text-align:center; color:#777;">{{ profile.display_name }} hasn't posted anything yet.</p>
+{% endif %}
+
 {% endblock %}
