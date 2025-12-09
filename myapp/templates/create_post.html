@@ -85,6 +85,11 @@
     <label for="caption" style="font-weight:bold;">Caption:</label><br>
     <textarea name="caption" rows="3" style="width:100%; border-radius:5px; border:1px solid #ccc; padding:8px;" placeholder="Write a caption...">{{ post.caption|default:'' }}</textarea>
 
+    <label style="display:block; margin-top: 0.75rem;">
+        <input type="checkbox" name="is_private"
+                {% if post and post.is_private %}checked{% endif %}>
+        Make this post private (only you can see it)
+    </label> 
     <button type="submit"
             style="margin-top:1rem; background-color:#007bff; color:white;
                    border:none; border-radius:5px; padding:10px 15px; cursor:pointer;">
