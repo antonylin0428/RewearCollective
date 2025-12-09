@@ -1,37 +1,59 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Your Conversations</h2>
-<hr>
 
-<p>
-  <a href="{% url 'start_conversation' %}"
-     style="display:block; background:#89cff0; color:white;
-            padding:8px 16px; border-radius:5px;
-            text-decoration:none; width: fit-content;
-            margin: 0 auto;">
-     ➕ Start a new chat
-  </a>
-</p>
+<div style="max-width:900px; margin:2rem auto;">
 
-<ul>
-  {% for c in conversations %}
-    <li style="margin-bottom: 1em;">
-      <a href="{% url 'messages_thread' c.other.id %}"
-        style="display:inline-block; background:#89cff0; color:white;padding:8px 16px; border-radius:5px; text-decoration:none; ">
-        <strong>Chat with {{ c.other.userprofile.display_name }}</strong>
-      </a><br>
-      {% if c.last_message %}
-        <small>
-          {{ c.last_message.sender.userprofile.display_name }}:
-          {{ c.last_message.body|truncatewords:8 |safe}}
-          ({{ c.last_message.created_at|date:"M d, H:i" }})
-        </small>
-      {% else %}
-        <small>No messages yet.</small>
-      {% endif %}
-    </li>
-  {% empty %}
-    <li>You have no conversations yet.</li>
-  {% endfor %}
-</ul>
+    <h2 style="text-align:center;">Your Conversations</h2>
+    <hr style="margin:1rem 0 1.5rem 0; border:0; border-top:2px solid #c2d9f0;">
+
+    <div style="text-align:center; margin-bottom:1.5rem;">
+        <a href="{% url 'start_conversation' %}"
+           style="background:#89cff0; color:white; padding:10px 18px;
+                  border-radius:8px; text-decoration:none; font-weight:600;">
+            ➕ Start a new chat
+        </a>
+    </div>
+
+    {% if conversations %}
+        <ul style="list-style:none; padding:0; margin:0;">
+            {% for c in conversations %}
+                <li style="margin-bottom:1rem;">
+                    <a href="{% url 'messages_thread' c.other.id %}"
+                       style="
+                           display:block;
+                           background:#89cff0;
+                           color:white;
+                           padding:16px 20px;
+                           border-radius:10px;
+                           text-decoration:none;
+                       ">
+
+                        <!-- Chat title -->
+                        <strong style="font-size:1.1rem;">
+                            Chat with {{ c.other.userprofile.display_name }}
+                        </strong>
+
+                        <!-- Last message (inside the blue bar) -->
+                        {% if c.last_message %}
+                            <div style="margin-top:6px; opacity:0.95; font-size:0.9rem;">
+                                {{ c.last_message.sender.userprofile.display_name }}:
+                                {{ c.last_message.body|truncatewords:12|safe }}
+                                • {{ c.last_message.created_at|date:"M d, H:i" }}
+                            </div>
+                        {% else %}
+                            <div style="margin-top:6px; opacity:0.9; font-size:0.85rem;">
+                                No messages yet.
+                            </div>
+                        {% endif %}
+
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p style="text-align:center; color:#555;">You have no conversations yet.</p>
+    {% endif %}
+
+</div>
+
 {% endblock %}
