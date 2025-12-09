@@ -1,19 +1,38 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Start a New Conversation</h2>
-<hr>
 
-<ul>
-  {% for user in users %}
-    <li>
-      <a href="{% url 'messages_thread' user.id %}">
-        {{ user.userprofile.display_name }}
-      </a>
-    </li>
-  {% empty %}
-    <li>No other users available to chat with.</li>
-  {% endfor %}
-</ul>
+<div style="max-width:900px; margin:2rem auto;">
 
-<p><a href="{% url 'messages_conversations' %}">← Back to Conversations</a></p>
+    <h2 style="text-align:center;">Start a New Conversation</h2>
+    <hr style="margin:1rem 0 1.5rem 0; border:0; border-top:2px solid #c2d9f0;">
+
+    {% if users %}
+        <ul style="list-style:none; padding:0; margin:0;">
+            {% for user in users %}
+                {% if user.userprofile.display_name %}
+                    <li style="margin:0.8rem 0;">
+                        <a href="{% url 'messages_thread' user.id %}"
+                           style="display:inline-block; padding:12px 18px;
+                                  background:#89cff0; color:white;
+                                  border-radius:10px; text-decoration:none;
+                                  font-weight:600;">
+                            {{ user.userprofile.display_name }}
+                        </a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p style="text-align:center; color:#555;">No other users available to chat with.</p>
+    {% endif %}
+
+    <div style="margin-top:2rem; text-align:center;">
+        <a href="{% url 'messages_conversations' %}"
+           style="color:#555; text-decoration:none;">
+            ← Back to Conversations
+        </a>
+    </div>
+
+</div>
+
 {% endblock %}
