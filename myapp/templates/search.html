@@ -231,13 +231,14 @@
                         </form>
 
                         <!-- Borrow Item-->
-                        <form action="{% url 'borrow_item' post.id %}" method="GET" style="display:inline-block;">
-                            <button type="submit"
-                                style="background:#f93822;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
-                                Borrow Item
-                            </button>
-                        </form>
-
+                         {% if post.user != user %}
+                            <form action="{% url 'borrow_item' post.id %}" method="GET" style="display:inline-block;">
+                                <button type="submit"
+                                    style="background:#f93822;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
+                                    Borrow Item
+                                </button>
+                            </form>
+                        {% endif %}
                         <!-- Leave Review (only show if not the user's own post) -->
                         {% if post.user != user %}
                             <a href="{% url 'review_post' post.id %}"
