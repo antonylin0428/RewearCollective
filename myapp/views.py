@@ -405,7 +405,7 @@ def feed(request):
     include_unavailable = request.GET.get('include_unavailable', '')  # "on" when checkbox checked
 
     #start with available posts only by default
-    posts = Post.objects.filter(is_available=True).order_by('-created_at')
+    posts = Post.objects.filter(is_available=True, is_private=False).order_by('-created_at')
 
     #if user wants to include unavailable items, show all
     if include_unavailable == 'on':
@@ -472,6 +472,7 @@ def create_post(request, post_id=None):
         condition = request.POST.get('condition')
         price = request.POST.get('price') or None
         pickup_address = request.POST.get('pickup_address', '').strip()
+        is_private = request.POST.get('is_private') == 'on'
 
         # For editing, image is optional
         if not post and not image:
@@ -518,6 +519,7 @@ def create_post(request, post_id=None):
             post.condition = condition
             post.price = price
             post.pickup_address = pickup_address
+            post.is_private = is_private
             if image:
                 post.image_key = key
             post.save()
@@ -532,7 +534,8 @@ def create_post(request, post_id=None):
                 gender=gender,
                 condition=condition,
                 price=price,
-                pickup_address=pickup_address
+                pickup_address=pickup_address,
+                is_private=is_private
             )
             # messages.success(request, "Post created successfully!")
 
@@ -572,6 +575,10 @@ def delete_post(request, post_id):
 @login_required
 def view_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
+    # If the post is private and current user isn't the owner, block access
+    if post.is_private and post.user != request.user:
+        return HttpResponseForbidden("You do not have permission to view this post.")
+        # or: raise Http404() if you’d rather pretend it doesn’t exist
     return render(request, "post_detail.html", {"post": post})
 
 
@@ -584,7 +591,7 @@ def user_list(request):
 def user_profile_view(request, user_id):
     other_user = get_object_or_404(User, id=user_id)
     profile = other_user.userprofile
-    posts = Post.objects.filter(user=other_user).order_by('-created_at')
+    posts = Post.objects.filter(user=other_user, is_private=False).order_by('-created_at')
 
     # Calculate average rating across all of user's posts
     all_reviews = Review.objects.filter(post__user=other_user)
@@ -628,6 +635,8 @@ def toggle_availability(request, post_id):
 @login_required
 def borrow_item(request, post_id):
     post = get_object_or_404(Post, id=post_id)
+    if post.is_private and post.user != request.user:
+        messages.error(request, "You can't borrow a private post.")
     if post.user == request.user:
         messages.error(request, "You can’t borrow your own item.")
         return redirect("feed")
@@ -693,7 +702,7 @@ def borrow_item(request, post_id):
                 body=msg_html,
                 borrow_request=br
             )
-            messages.success(request, "Borrow request sent.")
+            # messages.success(request, "Borrow request sent.")
             return redirect("messages_thread", user_id=post.user.id)
     else:
         form = BorrowRequestForm()
@@ -726,7 +735,7 @@ def approve_borrow(request, req_id):
             body="Offer Accepted"
         )
 
-    messages.success(request, "Request approved and item marked unavailable.")
+    # messages.success(request, "Request approved and item marked unavailable.")
     return redirect("messages_thread", user_id=br.requester.id)
 
 
@@ -774,7 +783,7 @@ def report_user(request, user_id):
             report.reported_user = reported_user
             report.save()
 
-            messages.success(request, f"Your report has been submitted. Our team will review it shortly.")
+            # messages.success(request, f"Your report has been submitted. Our team will review it shortly.")
             return redirect('user_profile_view', user_id=user_id)
     else:
         form = UserReportForm()
@@ -807,7 +816,7 @@ def report_post(request, post_id):
             report.reported_post = reported_post
             report.save()
 
-            messages.success(request, f"Your report has been submitted. Our team will review it shortly.")
+            # messages.success(request, f"Your report has been submitted. Our team will review it shortly.")
             return redirect('feed')
     else:
         form = PostReportForm()
@@ -843,10 +852,10 @@ def review_post(request, post_id):
             review.reviewer = request.user
             review.save()
 
-            if existing_review:
-                messages.success(request, "Your review has been updated!")
-            else:
-                messages.success(request, "Thank you for your review!")
+            # if existing_review:
+            #     messages.success(request, "Your review has been updated!")
+            # else:
+            #     messages.success(request, "Thank you for your review!")
             return redirect('feed')
     else:
         form = ReviewForm(instance=existing_review)
