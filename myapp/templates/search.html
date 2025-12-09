@@ -178,6 +178,24 @@
                         <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
                     {% endif %}
 
+                    <!-- Star Rating Display -->
+                    {% if post.average_rating %}
+                        <div style="margin:0.5rem 0;">
+                            <span style="color:#ffc107; font-size:1.1rem;">
+                                {% with rating=post.average_rating %}
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= rating %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                {% endwith %}
+                            </span>
+                            <span style="font-size:0.9rem; color:#666; margin-left:4px;">
+                                {{ post.average_rating|floatformat:1 }} ({{ post.review_count }} review{{ post.review_count|pluralize }})
+                            </span>
+                        </div>
+                    {% else %}
+                        <p style="font-size:0.9rem; color:#999; margin:0.5rem 0;">No reviews yet</p>
+                    {% endif %}
+
                     <p style="font-style:italic; margin-top:0.35rem;">
                         {{ post.num_saves }} students have saved this item
                     </p>
@@ -217,6 +235,14 @@
                                     Borrow Item
                                 </button>
                             </form>
+
+                            <!-- Leave Review (only show if not the user's own post) -->
+                            {% if post.user != user %}
+                                <a href="{% url 'review_post' post.id %}"
+                                   style="display:inline-flex; align-items:center; justify-content:center; background:#21618c; color:white; text-decoration:none; padding:6px 10px; border-radius:5px; cursor:pointer; margin-left:4px; border:none; height:auto; line-height:normal;">
+                                    Review
+                                </a>
+                            {% endif %}
                         </div>
 
                         <!-- Report Post (only show if not the user's own post) -->

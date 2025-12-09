@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
-from .models import Document, Post, UserProfile, UserReport, PostReport
+from .models import Document, Post, UserProfile, UserReport, PostReport, Review
 from allauth.account.forms import SignupForm
 
 class UserForm(forms.ModelForm):
@@ -131,4 +131,32 @@ class PostReportForm(forms.ModelForm):
         labels = {
             'reason': 'Reason for Report',
             'description': 'Description'
+        }
+
+
+class ReviewForm(forms.ModelForm):
+    """
+    Form for users to leave reviews on posts/items.
+    """
+    RATING_CHOICES = [(i, '★' * i) for i in range(1, 6)]
+
+    rating = forms.ChoiceField(
+        choices=RATING_CHOICES,
+        widget=forms.RadioSelect,
+        label='Rating'
+    )
+
+    class Meta:
+        model = Review
+        fields = ['rating', 'comment']
+        widgets = {
+            'comment': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Share your experience with this item...',
+                'style': 'width:100%; padding:8px; border-radius:5px; border:1px solid #ccc;'
+            })
+        }
+        labels = {
+            'comment': 'Review (optional)'
         }

@@ -43,4 +43,7 @@ urlpatterns = [
     #report post
     path('report-post/<int:post_id>/', views.report_post, name='report_post'),
 
+    #review post
+    path('review-post/<int:post_id>/', views.review_post, name='review_post'),
+
 ]

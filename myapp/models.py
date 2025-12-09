@@ -119,9 +119,20 @@ class Post(models.Model):
         return self.saved_by.count()
 
     is_available = models.BooleanField(default=True)
-    
+
     def image_url(self):
         return f"https://{settings.AWS_STORAGE_BUCKET_NAME}.s3.us-east-2.amazonaws.com/{self.image_key}"
+
+    def average_rating(self):
+        """Calculate the average rating for this post."""
+        reviews = self.reviews.all()
+        if not reviews:
+            return None
+        return sum(review.rating for review in reviews) / len(reviews)
+
+    def review_count(self):
+        """Get the number of reviews for this post."""
+        return self.reviews.count()
 
     def __str__(self):
         return f"{self.user.username} - {self.caption[:30]}"
@@ -213,3 +224,23 @@ class PostReport(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+
+class Review(models.Model):
+    """
+    Model to track reviews for posts (items).
+    Users can rate items with 1-5 stars and leave comments.
+    """
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='reviews')
+    reviewer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews_given')
+    rating = models.IntegerField(choices=[(i, i) for i in range(1, 6)])  # 1-5 stars
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        # Prevent duplicate reviews from same user for same post
+        unique_together = ['post', 'reviewer']
+
+    def __str__(self):
+        return f"{self.reviewer.username} rated {self.post.id} - {self.rating} stars"

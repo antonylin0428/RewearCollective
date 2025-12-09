@@ -43,6 +43,25 @@
             <p><strong>Condition:</strong> {{ post.condition }}</p>
             <p><strong>Price:</strong> ${{ post.price }}</p>
             <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
+
+            <!-- Star Rating Display -->
+            {% if post.average_rating %}
+                <div style="margin:0.5rem 0;">
+                    <span style="color:#ffc107; font-size:1.1rem;">
+                        {% with rating=post.average_rating %}
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        {% endwith %}
+                    </span>
+                    <span style="font-size:0.9rem; color:#666; margin-left:4px;">
+                        {{ post.average_rating|floatformat:1 }} ({{ post.review_count }} review{{ post.review_count|pluralize }})
+                    </span>
+                </div>
+            {% else %}
+                <p style="font-size:0.9rem; color:#999; margin:0.5rem 0;">No reviews yet</p>
+            {% endif %}
+
             <p>{{ post.num_saves }} saved this</p>
 
             <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
@@ -61,9 +80,17 @@
                 </button>
             </form>
 
+            <!-- Leave Review (only show if not the user's own post) -->
+            {% if post.user != user %}
+                <a href="{% url 'review_post' post.id %}"
+                   style="display:inline-flex; align-items:center; justify-content:center; background:#21618c; color:white; text-decoration:none; padding:6px 10px; border-radius:5px; cursor:pointer; margin-left:4px; border:none; height:auto; line-height:normal;">
+                    Review
+                </a>
+            {% endif %}
+
             <!-- Report Post (only show if not the user's own post) -->
             {% if post.user != user %}
-            <div style="text-align:right;">
+            <div style="text-align:right; margin-top:8px;">
                 <a href="{% url 'report_post' post.id %}"
                     style="font-size:0.75rem; color:#dc3545; text-decoration:underline;">
                     Report

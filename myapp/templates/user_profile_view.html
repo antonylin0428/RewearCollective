@@ -16,6 +16,29 @@
 <p><strong>Bio:</strong> {{ profile.bio }}</p>
 <p><strong>Sustainability Interests:</strong> {{ profile.sustainability_interests }}</p>
 
+<!-- Seller Rating -->
+{% if avg_rating %}
+    <div style="margin:1rem 0; padding:1rem; background:#f8f9fa; border-radius:8px;">
+        <p style="margin:0; font-weight:bold;">Seller Rating:</p>
+        <div style="margin-top:0.5rem;">
+            <span style="color:#ffc107; font-size:1.5rem;">
+                {% with rating=avg_rating %}
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= rating %}★{% else %}☆{% endif %}
+                    {% endfor %}
+                {% endwith %}
+            </span>
+            <span style="font-size:1.1rem; color:#666; margin-left:8px;">
+                {{ avg_rating|floatformat:1 }} / 5.0 ({{ total_reviews }} review{{ total_reviews|pluralize }})
+            </span>
+        </div>
+    </div>
+{% else %}
+    <div style="margin:1rem 0; padding:1rem; background:#f8f9fa; border-radius:8px;">
+        <p style="margin:0; color:#999;">No reviews yet</p>
+    </div>
+{% endif %}
+
 {% if user.is_authenticated and user != profile.user %}
 <div style="margin-top:2rem;">
     <a href="{% url 'report_user' profile.user.id %}"
@@ -76,6 +99,53 @@
                     {% if post.pickup_address %}
                         <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
                     {% endif %}
+
+                    <!-- Star Rating Display -->
+                    {% if post.average_rating %}
+                        <div style="margin:0.5rem 0;">
+                            <span style="color:#ffc107; font-size:1.1rem;">
+                                {% with rating=post.average_rating %}
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= rating %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                {% endwith %}
+                            </span>
+                            <span style="font-size:0.9rem; color:#666; margin-left:4px;">
+                                {{ post.average_rating|floatformat:1 }} ({{ post.review_count }} review{{ post.review_count|pluralize }})
+                            </span>
+                        </div>
+                    {% else %}
+                        <p style="font-size:0.9rem; color:#999; margin:0.5rem 0;">No reviews yet</p>
+                    {% endif %}
+
+                    <!-- Reviews Section -->
+                    {% if post.reviews.all %}
+                        <div style="margin-top:1rem;">
+                            <button class="toggle-reviews-btn" data-post-id="{{ post.id }}"
+                                    style="background:#007bff; color:white; border:none; padding:6px 12px; border-radius:5px; cursor:pointer; font-size:0.9rem; margin-bottom:0.5rem;">
+                                Show Reviews ({{ post.review_count }})
+                            </button>
+                            <div id="reviews-{{ post.id }}" class="reviews-container" style="display:none; padding:1rem; background:#f8f9fa; border-radius:6px;">
+                                {% for review in post.reviews.all %}
+                                    <div style="margin-bottom:0.75rem; padding-bottom:0.75rem; {% if not forloop.last %}border-bottom:1px solid #dee2e6;{% endif %}">
+                                        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
+                                            <span style="color:#ffc107; font-size:0.9rem;">
+                                                {% for i in "12345" %}
+                                                    {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                                {% endfor %}
+                                            </span>
+                                            <span style="font-size:0.85rem; color:#666;">
+                                                by {{ review.reviewer.userprofile.display_name }} • {{ review.created_at|date:"M d, Y" }}
+                                            </span>
+                                        </div>
+                                        {% if review.comment %}
+                                            <p style="margin:0; font-size:0.9rem; color:#333;">{{ review.comment }}</p>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
             <!-- Report Post (only show if not the user's own post) -->
@@ -92,5 +162,27 @@
 {% else %}
     <p style="text-align:center; color:#777;">{{ profile.display_name }} hasn't posted anything yet.</p>
 {% endif %}
+
+<script>
+    // Toggle reviews visibility
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleButtons = document.querySelectorAll('.toggle-reviews-btn');
+
+        toggleButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const postId = this.getAttribute('data-post-id');
+                const reviewsContainer = document.getElementById('reviews-' + postId);
+
+                if (reviewsContainer.style.display === 'none') {
+                    reviewsContainer.style.display = 'block';
+                    this.textContent = 'Hide Reviews (' + this.textContent.match(/\d+/) + ')';
+                } else {
+                    reviewsContainer.style.display = 'none';
+                    this.textContent = 'Show Reviews (' + this.textContent.match(/\d+/) + ')';
+                }
+            });
+        });
+    });
+</script>
 
 {% endblock %}

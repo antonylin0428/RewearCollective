@@ -8,8 +8,8 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils.html import escape
 
-from .models import UserProfile, Conversation, Message, Post, Document, BorrowRequest, UserReport, PostReport
-from .forms import UserProfileForm, BorrowRequestForm, UserReportForm, PostReportForm
+from .models import UserProfile, Conversation, Message, Post, Document, BorrowRequest, UserReport, PostReport, Review
+from .forms import UserProfileForm, BorrowRequestForm, UserReportForm, PostReportForm, ReviewForm
 from allauth.account.forms import AddEmailForm
 import boto3
 from django.conf import settings
@@ -486,10 +486,20 @@ def user_profile_view(request, user_id):
     other_user = get_object_or_404(User, id=user_id)
     profile = other_user.userprofile
     posts = Post.objects.filter(user=other_user).order_by('-created_at')
+
+    # Calculate average rating across all of user's posts
+    all_reviews = Review.objects.filter(post__user=other_user)
+    total_reviews = all_reviews.count()
+    avg_rating = None
+    if total_reviews > 0:
+        avg_rating = sum(review.rating for review in all_reviews) / total_reviews
+
     return render(request, "user_profile_view.html", {
         "other_user": other_user,
         "profile": profile,
-        "posts": posts
+        "posts": posts,
+        "avg_rating": avg_rating,
+        "total_reviews": total_reviews
     })
 
 @login_required
@@ -766,6 +776,46 @@ def report_post(request, post_id):
     return render(request, 'report_post.html', {
         'form': form,
         'reported_post': reported_post
+    })
+
+
+@login_required
+def review_post(request, post_id):
+    """
+    Allow users to leave a review (star rating + comment) for a post.
+    GET: Show review form
+    POST: Submit the review
+    """
+    post = get_object_or_404(Post, id=post_id)
+
+    # Prevent users from reviewing their own posts
+    if post.user == request.user:
+        messages.error(request, "You cannot review your own post.")
+        return redirect('feed')
+
+    # Check if user already reviewed this post
+    existing_review = Review.objects.filter(post=post, reviewer=request.user).first()
+
+    if request.method == 'POST':
+        form = ReviewForm(request.POST, instance=existing_review)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.post = post
+            review.reviewer = request.user
+            review.save()
+
+            if existing_review:
+                messages.success(request, "Your review has been updated!")
+            else:
+                messages.success(request, "Thank you for your review!")
+            return redirect('feed')
+    else:
+        form = ReviewForm(instance=existing_review)
+
+    return render(request, 'review_post.html', {
+        'form': form,
+        'post': post,
+        'existing_review': existing_review
     })
 
 

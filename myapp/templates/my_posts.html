@@ -74,6 +74,24 @@
                         <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
                     {% endif %}
 
+                    <!-- Star Rating Display -->
+                    {% if post.average_rating %}
+                        <div style="margin:0.5rem 0;">
+                            <span style="color:#ffc107; font-size:1.1rem;">
+                                {% with rating=post.average_rating %}
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= rating %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                {% endwith %}
+                            </span>
+                            <span style="font-size:0.9rem; color:#666; margin-left:4px;">
+                                {{ post.average_rating|floatformat:1 }} ({{ post.review_count }} review{{ post.review_count|pluralize }})
+                            </span>
+                        </div>
+                    {% else %}
+                        <p style="font-size:0.9rem; color:#999; margin:0.5rem 0;">No reviews yet</p>
+                    {% endif %}
+
                     <!-- Toggle availability -->
                     <form action="{% url 'toggle_availability' post.id %}" method="POST" style="display:inline;">
                         {% csrf_token %}

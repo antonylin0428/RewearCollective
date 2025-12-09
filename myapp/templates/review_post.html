@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}{% if existing_review %}Edit Review{% else %}Leave a Review{% endif %}{% endblock %}
+
+{% block content %}
+<div style="max-width:600px; margin:2rem auto; padding:1.5rem; background:white; border-radius:8px;">
+    <h2 style="text-align:center; margin-bottom:1.5rem;">
+        {% if existing_review %}Edit Your Review{% else %}Leave a Review{% endif %}
+    </h2>
+
+    <!-- Post Preview -->
+    <div style="padding:1rem; background:#f8f9fa; border-radius:6px; margin-bottom:1.5rem;">
+        <div style="display:flex; gap:1rem; align-items:center;">
+            <img src="{{ post.image_url }}" alt="Post image" style="width:80px; height:80px; object-fit:cover; border-radius:6px;">
+            <div>
+                <p style="margin:0; font-size:0.9rem; color:#666;">Reviewing item from:</p>
+                <p style="margin:0.25rem 0 0 0; font-weight:bold;">{{ post.user.userprofile.display_name }}</p>
+                {% if post.caption %}
+                    <p style="margin:0.25rem 0 0 0; font-size:0.9rem;">{{ post.caption|truncatewords:10 }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Rating -->
+        <div style="margin-bottom:1.5rem;">
+            <label style="font-weight:bold; margin-bottom:0.5rem; display:block;">{{ form.rating.label }}</label>
+            <div class="star-rating" style="display:flex; gap:0.25rem; font-size:2.5rem;">
+                {% for choice in form.rating %}
+                    <label class="star-label" data-rating="{{ choice.choice_value }}" style="cursor:pointer; transition:all 0.2s;">
+                        {{ choice.tag }}
+                        <span class="star">☆</span>
+                    </label>
+                {% endfor %}
+            </div>
+            {% if form.rating.errors %}
+                <small style="color:#dc3545; margin-top:4px; display:block;">{{ form.rating.errors|join:", " }}</small>
+            {% endif %}
+        </div>
+
+        <!-- Comment -->
+        <div style="margin-bottom:1.5rem;">
+            <label for="{{ form.comment.id_for_label }}" style="font-weight:bold; margin-bottom:0.5rem; display:block;">
+                {{ form.comment.label }}
+            </label>
+            {{ form.comment }}
+            {% if form.comment.errors %}
+                <small style="color:#dc3545; margin-top:4px; display:block;">{{ form.comment.errors|join:", " }}</small>
+            {% endif %}
+        </div>
+
+        <!-- Buttons -->
+        <div style="display:flex; gap:1rem; justify-content:flex-end;">
+            <a href="{% url 'feed' %}"
+               style="padding:10px 20px; background:#6c757d; color:white; text-decoration:none; border-radius:6px;">
+                Cancel
+            </a>
+            <button type="submit"
+                    style="padding:10px 20px; background:#28a745; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">
+                {% if existing_review %}Update Review{% else %}Submit Review{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* Hide radio buttons */
+    .star-label input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* Default star color */
+    .star {
+        color: #ddd;
+        transition: color 0.2s;
+    }
+
+    /* Filled star (selected) */
+    .star-label input[type="radio"]:checked ~ .star {
+        color: #ffc107;
+    }
+
+    /* Hover effect - make star gold */
+    .star-label:hover .star {
+        color: #ffc107;
+    }
+
+    /* Fill all stars up to hovered star */
+    .star-rating:hover .star-label .star {
+        color: #ddd;
+    }
+
+    .star-rating .star-label:hover .star,
+    .star-rating .star-label:hover ~ .star-label .star {
+        color: #ddd;
+    }
+
+    .star-rating .star-label:hover .star {
+        color: #ffc107;
+    }
+</style>
+
+<script>
+    // Handle star rating interaction
+    document.addEventListener('DOMContentLoaded', function() {
+        const starLabels = document.querySelectorAll('.star-label');
+        const starRating = document.querySelector('.star-rating');
+
+        // Fill stars up to selected rating on page load
+        function updateStars(rating) {
+            starLabels.forEach((label, index) => {
+                const star = label.querySelector('.star');
+                if (index < rating) {
+                    star.textContent = '★';
+                    star.style.color = '#ffc107';
+                } else {
+                    star.textContent = '☆';
+                    star.style.color = '#ddd';
+                }
+            });
+        }
+
+        // Check if there's a pre-selected rating
+        const checkedInput = document.querySelector('.star-label input[type="radio"]:checked');
+        if (checkedInput) {
+            const rating = parseInt(checkedInput.value);
+            updateStars(rating);
+        }
+
+        // Handle hover
+        starLabels.forEach((label, index) => {
+            label.addEventListener('mouseenter', function() {
+                starLabels.forEach((l, i) => {
+                    const star = l.querySelector('.star');
+                    if (i <= index) {
+                        star.textContent = '★';
+                        star.style.color = '#ffc107';
+                    } else {
+                        star.textContent = '☆';
+                        star.style.color = '#ddd';
+                    }
+                });
+            });
+        });
+
+        // Reset to selected rating on mouse leave
+        starRating.addEventListener('mouseleave', function() {
+            const checkedInput = document.querySelector('.star-label input[type="radio"]:checked');
+            if (checkedInput) {
+                const rating = parseInt(checkedInput.value);
+                updateStars(rating);
+            } else {
+                starLabels.forEach(label => {
+                    const star = label.querySelector('.star');
+                    star.textContent = '☆';
+                    star.style.color = '#ddd';
+                });
+            }
+        });
+
+        // Handle click
+        starLabels.forEach((label, index) => {
+            label.addEventListener('click', function() {
+                const input = this.querySelector('input[type="radio"]');
+                input.checked = true;
+                updateStars(index + 1);
+            });
+        });
+    });
+</script>
+{% endblock %}
