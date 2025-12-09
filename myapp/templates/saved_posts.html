@@ -93,6 +93,12 @@
                 </a>
             {% endif %}
 
+            <!-- View Reviews -->
+            <a href="{% url 'view_post' post.id %}"
+               style="display:inline-flex; align-items:center; justify-content:center; background:#17a2b8; color:white; text-decoration:none; padding:6px 10px; border-radius:5px; cursor:pointer; margin-left:4px; border:none; height:auto; line-height:normal;">
+                View Reviews
+            </a>
+
             <!-- Report Post (only show if not the user's own post) -->
             {% if post.user != user %}
             <div style="text-align:right; margin-top:8px;">
