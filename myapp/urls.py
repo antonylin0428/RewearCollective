@@ -35,7 +35,7 @@ urlpatterns = [
     path("borrow/deny/<int:req_id>/", views.deny_borrow, name="deny_borrow"),
     
     #search & filter
-    path('search/', views.search_posts, name='search_posts'),
+    # path('search/', views.search_posts, name='search_posts'),
 
     #report user
     path('report-user/<int:user_id>/', views.report_user, name='report_user'),
