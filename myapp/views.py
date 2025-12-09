@@ -1,3 +1,7 @@
+# Source: Chat GPT
+# Description:  Helped with messaging system 
+# Prompt: "What specific portions of a messaging system do I need to implement in Django views.py to allow users to start conversations, send messages, and view message threads?"
+
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
 from django.contrib import messages
