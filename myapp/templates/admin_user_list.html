@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - Admin{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto; padding: 2rem;">
+    <h2 style="text-align: center; margin-bottom: 2rem;">User Management</h2>
+
+    <div style="background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f5f5f5; border-bottom: 2px solid #ddd;">
+                    <th style="padding: 12px; text-align: left;">Username</th>
+                    <th style="padding: 12px; text-align: left;">Email</th>
+                    <th style="padding: 12px; text-align: left;">Role</th>
+                    <th style="padding: 12px; text-align: left;">Status</th>
+                    <th style="padding: 12px; text-align: left;">Joined</th>
+                    <th style="padding: 12px; text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px;">
+                        <strong>{{ user.username }}</strong>
+                        {% if user.userprofile.display_name %}
+                            <br><small style="color: #666;">{{ user.userprofile.display_name }}</small>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">{{ user.email }}</td>
+                    <td style="padding: 12px;">
+                        <span style="background: #89cff0; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">
+                            {{ user.userprofile.role }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if user.userprofile.is_suspended %}
+                            <span style="background: #dc3545; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">
+                                Suspended
+                            </span>
+                            <br><small style="color: #666;">{{ user.userprofile.suspended_at|date:"M d, Y" }}</small>
+                        {% else %}
+                            <span style="background: #28a745; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">
+                                Active
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">
+                        {{ user.date_joined|date:"M d, Y" }}
+                    </td>
+                    <td style="padding: 12px; text-align: center;">
+                        {% if user != request.user %}
+                            {% if user.userprofile.is_suspended %}
+                                <form action="{% url 'unsuspend_user' user.id %}" method="POST" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                        style="background: #28a745; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 0.9rem;">
+                                        Unsuspend
+                                    </button>
+                                </form>
+                            {% else %}
+                                <a href="{% url 'suspend_user' user.id %}"
+                                   style="background: #dc3545; color: white; text-decoration: none; padding: 6px 12px; border-radius: 5px; font-size: 0.9rem; display: inline-block;">
+                                    Suspend
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <span style="color: #999; font-size: 0.9rem;">You</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% if user.userprofile.is_suspended and user.userprofile.suspension_reason %}
+                <tr style="background: #fff3cd;">
+                    <td colspan="6" style="padding: 8px 12px; font-size: 0.9rem;">
+                        <strong>Suspension Reason:</strong> {{ user.userprofile.suspension_reason }}
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin-top: 2rem; text-align: center;">
+        <a href="{% url 'feed' %}" style="color: #007bff; text-decoration: underline;">
+            Back to Feed
+        </a>
+    </div>
+</div>
+{% endblock %}
