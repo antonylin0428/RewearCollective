@@ -67,8 +67,12 @@
             <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
                 {% csrf_token %}
                 <button type="submit"
-                    style="background:#89cff0;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
-                    Unsave
+                    class="bookmark-btn"
+                    title="Unsave"
+                    style="background:transparent;color:#666;border:none;padding:8px 12px;border-radius:5px;cursor:pointer;position:relative;">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:middle;">
+                        <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v13.5a.5.5 0 0 1-.777.416L8 13.101l-5.223 2.815A.5.5 0 0 1 2 15.5V2z"/>
+                    </svg>
                 </button>
             </form>
 
@@ -103,4 +107,52 @@
     {% else %}
     <p>You have no saved posts.</p>
     {% endif %}
+
+<style>
+    /* Bookmark button tooltip */
+    .bookmark-btn {
+        position: relative;
+    }
+
+    .bookmark-btn::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #333;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 4px;
+        white-space: nowrap;
+        font-size: 0.85rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        margin-bottom: 5px;
+        z-index: 1000;
+    }
+
+    .bookmark-btn::before {
+        content: '';
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 5px solid transparent;
+        border-top-color: #333;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        margin-bottom: 0px;
+        z-index: 1000;
+    }
+
+    .bookmark-btn:hover::after,
+    .bookmark-btn:hover::before {
+        opacity: 1;
+        transition-delay: 0.5s;
+    }
+</style>
+
     {% endblock %}
