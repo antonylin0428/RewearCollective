@@ -108,8 +108,14 @@
                         {% endif %}
                     </form>
 
+                    <!-- View Reviews -->
+                    <a href="{% url 'view_post' post.id %}"
+                       style="display:inline-flex; align-items:center; justify-content:center; background:#21618c; color:white; text-decoration:none; padding:6px 10px; border-radius:5px; cursor:pointer; margin-left:4px; border:none; height:auto; line-height:normal;">
+                        View Reviews
+                    </a>
+
                     <!-- Delete button -->
-                    <form method="post" action="{% url 'delete_post' post.id %}" style="display:inline;">
+                    <form method="post" action="{% url 'delete_post' post.id %}" style="display:inline; margin-left:4px;">
                         {% csrf_token %}
                         <button type="submit"
                             style="background:#f44336;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
