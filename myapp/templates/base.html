@@ -122,72 +122,85 @@
       font-family: 'Barlow', sans-serif;
     }
 
-    /* notifications*/
-    .notif-wrapper {
-      margin-left: auto; /* push bell to the right side */
-      position: relative;
-      cursor: pointer;
-      font-size: 1.25rem;
-    }
+    /*container for bell + logo*/
+      .nav-right {
+        margin-left: auto;        
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
 
-    .notif-bell {
-      position: relative;
-      padding: 4px 6px;
-    }
+      .notif-wrapper {
+        position: relative;
+        cursor: pointer;
+        font-size: 1.4rem;
+      }
 
-    .notif-badge {
-      position: absolute;
-      top: -6px;
-      right: -6px;
-      background: #f93822;  /* red */
-      color: white;
-      border-radius: 50%;
-      padding: 2px 6px;
-      font-size: 0.75rem;
-      font-weight: bold;
-    }
+      .notif-bell {
+        position: relative;
+        padding: 4px 6px;
+      }
 
-    .notif-dropdown {
-      position: absolute;
-      right: 0;
-      top: 36px;
-      width: 260px;
-      background: white;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-      display: none;
-      flex-direction: column;
-      padding: 10px;
-      z-index: 2000;
-    }
+      .notif-badge {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        background: #f93822;  /* red */
+        color: white;
+        border-radius: 50%;
+        padding: 2px 6px;
+        font-size: 0.75rem;
+        font-weight: bold;
+      }
 
-    .notif-wrapper:hover .notif-dropdown {
-      display: flex;
-    }
+      .notif-dropdown {
+        position: absolute;
+        right: 0;
+        top: 36px;
+        width: 260px;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        display: none;
+        flex-direction: column;
+        padding: 10px;
+        z-index: 2000;
+      }
 
-    .notif-dropdown a {
-      text-decoration: none;
-      color: #2f3e2f;
-      padding: 6px 0;
-      font-size: 0.9rem;
-      border-bottom: 1px solid #eee;
-    }
+      .notif-wrapper:hover .notif-dropdown {
+        display: flex;
+      }
 
-    .notif-dropdown a:hover {
-      color: #f93822;
-    }
+      .notif-dropdown a {
+        text-decoration: none;
+        color: #2f3e2f;
+        padding: 6px 0;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #eee;
+      }
 
-    .notif-dropdown .view-all {
-      text-align: center;
-      font-weight: 600;
-      border-bottom: none;
-    }
+      .notif-dropdown a:hover {
+        color: #f93822;
+      }
 
-    .no-notifs {
-      color: #777;
-      font-size: 0.9rem;
-    }
+      .notif-dropdown .view-all {
+        text-align: center;
+        font-weight: 600;
+        border-bottom: none;
+      }
+
+      .no-notifs {
+        color: #777;
+        font-size: 0.9rem;
+      }
+
+      .nav-logo {
+        height: 60px;
+        width: auto;
+        object-fit: contain;
+        cursor: pointer;
+      }
   </style>
 
 </head>
@@ -196,41 +209,50 @@
 
   <!-- Navigation Bar -->
   <nav>
-    <a href="{% url 'feed' %}" class="{% if request.resolver_match.url_name == 'feed' %}active{% endif %}">Feed</a>
-    <a href="{% url 'my_posts' %}" class="{% if request.resolver_match.url_name == 'my_posts' %}active{% endif %}">My Posts</a>
-    <a href="{% url 'saved_posts' %}" class="{% if request.resolver_match.url_name == 'saved_posts' %}active{% endif %}">Saved Posts</a>
-    {% comment %} <a href="{% url 'search_posts' %}" class="{% if request.resolver_match.url_name == 'search_posts' %}active{% endif %}">Search</a> {% endcomment %}
-    <a href="{% url 'messages_conversations' %}" class="{% if request.resolver_match.url_name == 'messages_conversations' or request.resolver_match.url_name == 'messages_thread' %}active{% endif %}">Messages</a>
-    <a href="{% url 'user_list' %}" class="{% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">Browse Users</a>
-    <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">My Profile</a>
+  <a href="{% url 'feed' %}" class="{% if request.resolver_match.url_name == 'feed' %}active{% endif %}">Feed</a>
+  <a href="{% url 'my_posts' %}" class="{% if request.resolver_match.url_name == 'my_posts' %}active{% endif %}">My Posts</a>
+  <a href="{% url 'saved_posts' %}" class="{% if request.resolver_match.url_name == 'saved_posts' %}active{% endif %}">Saved Posts</a>
+  <a href="{% url 'messages_conversations' %}" class="{% if request.resolver_match.url_name == 'messages_conversations' or request.resolver_match.url_name == 'messages_thread' %}active{% endif %}">Messages</a>
+  <a href="{% url 'user_list' %}" class="{% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">Browse Users</a>
+  <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">My Profile</a>
 
-    <!-- Notification Bell -->
-    <div class="notif-wrapper">
-      <div class="notif-bell">
-        🔔
-        {% if notifications_unread_count %}
-          <span class="notif-badge">{{ notifications_unread_count }}</span>
-        {% endif %}
+  <!-- RIGHT SIDE: Bell + Logo -->
+  <div class="nav-right">
+
+      <!-- Notification Bell -->
+      <div class="notif-wrapper">
+        <div class="notif-bell">
+          🔔
+          {% if notifications_unread_count %}
+            <span class="notif-badge">{{ notifications_unread_count }}</span>
+          {% endif %}
+        </div>
+
+        <div class="notif-dropdown">
+          {% if notifications_latest_unread %}
+            {% for n in notifications_latest_unread %}
+              <a href="{% url 'notifications_mark_read' n.pk %}">
+                {% if n.actor %}<strong>{{ n.actor.username }}</strong>{% endif %}
+                {{ n.verb }}
+                <br>
+                <small>{{ n.created_at|date:"M j, H:i" }}</small>
+              </a>
+            {% endfor %}
+            <hr>
+            <a href="{% url 'notifications_list' %}" class="view-all">View all notifications</a>
+          {% else %}
+            <span class="no-notifs">No new notifications</span>
+          {% endif %}
+        </div>
       </div>
 
-      <div class="notif-dropdown">
-        {% if notifications_latest_unread %}
-          {% for n in notifications_latest_unread %}
-            <a href="{% url 'notifications_mark_read' n.pk %}">
-              {% if n.actor %}<strong>{{ n.actor.username }}</strong>{% endif %}
-              {{ n.verb }}
-              <br>
-              <small>{{ n.created_at|date:"M j, H:i" }}</small>
-            </a>
-          {% endfor %}
-          <hr>
-          <a href="{% url 'notifications_list' %}" class="view-all">View all notifications</a>
-        {% else %}
-          <span class="no-notifs">No new notifications</span>
-        {% endif %}
-      </div>
-    </div>
-  </nav>
+      <!-- Logo -->
+      <a href="{% url 'feed' %}">
+        <img src="/static/logo.png" class="nav-logo" alt="ReWear Collective">
+      </a>
+
+  </div>
+</nav>
 
   <!-- Content Container -->
   <div class="content">

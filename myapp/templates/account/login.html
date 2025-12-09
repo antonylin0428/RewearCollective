@@ -151,12 +151,30 @@
   .eco-accent {
     display: none !important;
   }
+
+    /*logo*/
+  .login-logo-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .login-logo {
+    height: 100px;    
+    width: auto;
+    object-fit: contain;
+    opacity: 0.95;
+  }
 </style>
 
 
 <div class="auth-page">
   <div class="auth-card">
-
+    <!-- Login Page Logo -->
+    <div class="login-logo-wrapper">
+      <img src="/static/logo.png" alt="ReWear Collective" class="login-logo">
+    </div>
     <h1 class="auth-title">Sign in</h1>
     <p class="auth-subtitle">Welcome back — sign in below or continue with Google.</p>
 
