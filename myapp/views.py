@@ -819,16 +819,41 @@ def report_post(request, post_id):
 
 
 @login_required
+def get_reviews_api(request, post_id):
+    """
+    API endpoint to fetch reviews for a post as JSON
+    """
+    from django.http import JsonResponse
+
+    post = get_object_or_404(Post, id=post_id)
+    reviews = post.reviews.all().order_by('-created_at')
+
+    reviews_data = [{
+        'id': review.id,
+        'reviewer_name': review.reviewer.userprofile.display_name,
+        'rating': review.rating,
+        'comment': review.comment,
+        'created_at': review.created_at.strftime('%B %d, %Y')
+    } for review in reviews]
+
+    return JsonResponse({'reviews': reviews_data})
+
+
+@login_required
 def review_post(request, post_id):
     """
     Allow users to leave a review (star rating + comment) for a post.
     GET: Show review form
     POST: Submit the review
     """
+    from django.http import JsonResponse
+
     post = get_object_or_404(Post, id=post_id)
 
     # Prevent users from reviewing their own posts
     if post.user == request.user:
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse({'success': False, 'error': 'You cannot review your own post.'})
         messages.error(request, "You cannot review your own post.")
         return redirect('feed')
 
@@ -843,11 +868,19 @@ def review_post(request, post_id):
             review.reviewer = request.user
             review.save()
 
+            # Return JSON for AJAX requests
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({'success': True})
+
             if existing_review:
                 messages.success(request, "Your review has been updated!")
             else:
                 messages.success(request, "Thank you for your review!")
             return redirect('feed')
+        else:
+            # Return JSON error for AJAX requests
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({'success': False, 'error': 'Invalid form data'})
     else:
         form = ReviewForm(instance=existing_review)
 
