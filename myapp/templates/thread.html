@@ -1,52 +1,139 @@
 {% extends "base.html" %}
 {% block content %}
-<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
-  <h2 style="margin:0;">Chat with {{ other.userprofile.display_name }}</h2>
-  <a href="{% url 'report_user' other.id %}"
-     style="padding:0.5rem 1rem; background:#dc3545; color:white; text-decoration:none; border-radius:5px; font-weight:600; font-size:0.875rem;">
-    Report User
-  </a>
-</div>
-<hr>
 
-<div id="chat-box" style="border:1px solid #ccc; padding:10px; max-height:400px; overflow-y:auto;">
-  {% for m in messages %}
-    <div style="margin-bottom:8px;">
-      <strong>{{ m.sender.userprofile.display_name }}:</strong>
-      {% if m.borrow_request and m.borrow_request.status != 'PENDING' %}
-        {{ m.body_without_buttons|safe }}
-        <div style="margin-top:8px; padding:8px; background:#f0f0f0; border-radius:5px;">
-          {% if m.borrow_request.status == 'APPROVED' %}
-            <span style="color:#28a745; font-weight:bold;">✔ {{ m.borrow_request.post.user.userprofile.display_name }} accepted this request</span>
-          {% elif m.borrow_request.status == 'DENIED' %}
-            <span style="color:#dc3545; font-weight:bold;">✘ {{ m.borrow_request.post.user.userprofile.display_name }} denied this request</span>
-          {% endif %}
+<div style="max-width:900px; margin:2rem auto;">
+
+  <!-- Header + report -->
+  <div style="display:flex; align-items:center; justify-content:space-between;">
+    <h2 style="margin:0;">Chat with {{ other.userprofile.display_name }}</h2>
+    <a href="{% url 'report_user' other.id %}"
+       style="padding:0.5rem 1.1rem; background:#dc3545; color:white;
+              text-decoration:none; border-radius:6px; font-weight:600;
+              font-size:0.875rem;">
+      Report User
+    </a>
+  </div>
+
+  <hr style="margin:1rem 0 1.5rem 0; border:0; border-top:2px solid #c2d9f0;">
+
+  <!-- Chat area (fills the column, no extra outer box) -->
+  <div id="chat-box"
+       style="background:#f7f9fb; border-radius:10px;
+              border:1px solid #e0e0e0; padding:1rem;
+              max-height:400px; overflow-y:auto;">
+
+    {% for m in messages %}
+      {% if m.sender == request.user %}
+        {# ------- YOUR MESSAGE (right bubble) ------- #}
+        <div style="display:flex; justify-content:flex-end; margin-bottom:0.75rem;">
+          <div style="max-width:70%;
+                      background:#89cff0;
+                      color:white;
+                      padding:8px 12px;
+                      border-radius:16px 16px 4px 16px;
+                      font-size:0.9rem;
+                      word-wrap:break-word;
+                      overflow-wrap:anywhere;">
+            <div>
+              {% if m.borrow_request and m.borrow_request.status != 'PENDING' %}
+                {{ m.body_without_buttons|safe }}
+                <div style="margin-top:8px; padding:6px 8px;
+                            background:rgba(255,255,255,0.15);
+                            border-radius:6px;">
+                  {% if m.borrow_request.status == 'APPROVED' %}
+                    <span style="font-weight:bold;">
+                      ✔ {{ m.borrow_request.post.user.userprofile.display_name }} accepted this request
+                    </span>
+                  {% elif m.borrow_request.status == 'DENIED' %}
+                    <span style="font-weight:bold;">
+                      ✘ {{ m.borrow_request.post.user.userprofile.display_name }} denied this request
+                    </span>
+                  {% endif %}
+                </div>
+              {% else %}
+                {{ m.body|safe }}
+              {% endif %}
+            </div>
+            <div style="font-size:0.7rem; opacity:0.9; margin-top:3px; text-align:right;">
+              {{ m.created_at|date:"M d, H:i" }}
+            </div>
+          </div>
         </div>
       {% else %}
-        {{ m.body|safe }}
+        {# ------- OTHER USER MESSAGE (left bubble) ------- #}
+        <div style="display:flex; justify-content:flex-start; margin-bottom:0.75rem;">
+          <div style="max-width:70%;
+                      background:white;
+                      padding:8px 12px;
+                      border-radius:16px 16px 16px 4px;
+                      border:1px solid #e0e0e0;
+                      font-size:0.9rem;
+                      word-wrap:break-word;
+                      overflow-wrap:anywhere;">
+            <div style="font-size:0.75rem; font-weight:bold; margin-bottom:2px;">
+              {{ m.sender.userprofile.display_name }}
+            </div>
+            <div>
+              {% if m.borrow_request and m.borrow_request.status != 'PENDING' %}
+                {{ m.body_without_buttons|safe }}
+                <div style="margin-top:8px; padding:6px 8px;
+                            background:#f0f0f0; border-radius:6px;">
+                  {% if m.borrow_request.status == 'APPROVED' %}
+                    <span style="color:#28a745; font-weight:bold;">
+                      ✔ {{ m.borrow_request.post.user.userprofile.display_name }} accepted this request
+                    </span>
+                  {% elif m.borrow_request.status == 'DENIED' %}
+                    <span style="color:#dc3545; font-weight:bold;">
+                      ✘ {{ m.borrow_request.post.user.userprofile.display_name }} denied this request
+                    </span>
+                  {% endif %}
+                </div>
+              {% else %}
+                {{ m.body|safe }}
+              {% endif %}
+            </div>
+            <div style="font-size:0.7rem; opacity:0.7; margin-top:3px;">
+              {{ m.created_at|date:"M d, H:i" }}
+            </div>
+          </div>
+        </div>
       {% endif %}
-      <small style="color:gray;">{{ m.created_at|date:"M d, H:i" }}</small>
-    </div>
-  {% empty %}
-    <p>No messages yet.</p>
-  {% endfor %}
+    {% empty %}
+      <p style="text-align:center; color:#777; margin:0;">
+        No messages yet. Say hi 👋
+      </p>
+    {% endfor %}
+  </div>
+
+  <!-- Input bar -->
+  <form method="post" action="{% url 'messages_thread' other.id %}"
+        style="margin-top:1rem; display:flex; gap:0.5rem; align-items:center;">
+    {% csrf_token %}
+    <input type="text" name="body" placeholder="Type a message..."
+           style="flex:1; padding:10px 12px; border:1px solid #ccc;
+                  border-radius:6px; font-size:0.95rem;" required>
+    <button type="submit"
+            style="background:#89cff0; color:white; border:none;
+                   padding:10px 18px; border-radius:6px; cursor:pointer;">
+      Send
+    </button>
+  </form>
+
+  <div style="margin-top:1rem;">
+    <a href="{% url 'messages_conversations' %}"
+       style="color:#555; text-decoration:none;">
+      ← Back to all conversations
+    </a>
+  </div>
 </div>
-
-<form method="post" action="{% url 'messages_thread' other.id %}" style="margin-top:1em;">
-  {% csrf_token %}
-  <input type="text" name="body" placeholder="Type a message..." style="width:80%;" required>
-  <button type="submit">Send</button>
-</form>
-
-<p><a href="{% url 'messages_conversations' %}">← Back to all conversations</a></p>
 
 <script>
   document.addEventListener('DOMContentLoaded', function () {
-    // Scroll chat box to bottom
     var chatBox = document.getElementById('chat-box');
-    chatBox.scrollTop = chatBox.scrollHeight;
+    if (chatBox) {
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
 
-    // Hide any borrow action buttons unless the current user is the item owner.
     var myId = '{{ request.user.id }}';
     document.querySelectorAll('[data-owner]').forEach(function (el) {
       if (el.getAttribute('data-owner') !== myId) {
@@ -55,4 +142,5 @@
     });
   });
 </script>
+
 {% endblock %}
