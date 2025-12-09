@@ -215,9 +215,6 @@
   <a href="{% url 'messages_conversations' %}" class="{% if request.resolver_match.url_name == 'messages_conversations' or request.resolver_match.url_name == 'messages_thread' %}active{% endif %}">Messages</a>
   <a href="{% url 'user_list' %}" class="{% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">Browse Users</a>
   <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">My Profile</a>
-  {% if user.userprofile.role == 'admin' %}
-  <a href="{% url 'admin_user_list' %}" class="{% if request.resolver_match.url_name == 'admin_user_list' %}active{% endif %}" style="background: #dc3545;">Admin Panel</a>
-  {% endif %}
 
   <!-- RIGHT SIDE: Bell + Logo -->
   <div class="nav-right">
