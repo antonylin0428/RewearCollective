@@ -5,6 +5,9 @@ from .models import UserProfile, Message
 from django.conf import settings
 from allauth.socialaccount.models import SocialApp, SocialAccount
 from django.contrib.sites.models import Site
+from .utils_notifications import create_notification
+from django.urls import reverse
+
 
 @receiver(post_save, sender=User)
 def create_profile(sender, instance, created, **kwargs):
@@ -29,3 +32,27 @@ def create_google_social_app(sender, **kwargs):
         )
         app.sites.add(site)
         print("google auth created")
+
+@receiver(post_save, sender=Message)
+def notify_new_message(sender, instance, created, **kwargs):
+    if not created:
+        return
+
+    recipient = instance.recipient
+    actor = instance.sender
+    convo = instance.conversation
+
+    if recipient == convo.user_a:
+        other_user = convo.user_b
+    else:
+        other_user = convo.user_a
+
+    url = reverse("messages_thread", args=[other_user.id])
+
+    create_notification(
+        recipient=recipient,
+        actor=actor,
+        verb="sent you a message",
+        target=instance,
+        url=url,
+    )
