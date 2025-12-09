@@ -8,93 +8,137 @@
 <hr>
 
 {% if posts %}
-    <div style="display:flex; flex-direction:column; gap:1.5rem; margin-top:2rem;">
-        {% for post in posts %}
-            <div style="background:white; border-radius:10px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
-                <p style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap; margin-bottom:0.75rem;">
-                    {% if post.user.userprofile.profile_img_url %}
-                        <img src="{{ post.user.userprofile.profile_img_url }}" alt="Profile" style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:50%; object-fit:cover; flex-shrink:0;">
+    {% for post in posts %}
+        <div style="background:white; padding:1rem; margin-bottom:1rem; border-radius:8px;">
+            <!-- Name and date at top left -->
+            <p style="text-align:left; margin-bottom:1rem; display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+                {% if post.user.userprofile.profile_img_url %}
+                    <img src="{{ post.user.userprofile.profile_img_url }}" alt="Profile"
+                         style="width:32px; height:32px; min-width:32px; min-height:32px;
+                                border-radius:50%; object-fit:cover; flex-shrink:0;">
+                {% else %}
+                    <div style="width:30px; height:30px; min-width:30px; min-height:30px;
+                                margin-bottom:3px; border-radius:50%; background:#89cff0;
+                                display:inline-flex; align-items:center; justify-content:center;
+                                color:white; font-weight:bold; font-size:0.85rem; flex-shrink:0;
+                                box-sizing:border-box; margin-left:3px;">
+                        {{ post.user.userprofile.display_name|first|upper }}
+                    </div>
+                {% endif %}
+                <span><strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</span>
+            </p>
+
+            <!-- Main content: image left, details right -->
+            <div style="display:flex; gap:1.5rem;">
+                <!-- Image with availability badge -->
+                <div style="position:relative; flex-shrink:0; width:200px;">
+                    <img src="{{ post.image_url }}" alt="Post image" style="width:100%; border-radius:8px;">
+                    {% if post.is_available %}
+                        <span style="position:absolute; top:8px; right:8px; background:green; color:white;
+                                     padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">
+                            Available
+                        </span>
                     {% else %}
-                        <div style="width:30px; height:30px; min-width:30px; min-height:30px; border-radius:50%; background:#89cff0; display:inline-flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.85rem; flex-shrink:0; box-sizing:border-box; margin-left:3px;">
-                            {{ post.user.userprofile.display_name|first|upper }}
-                        </div>
+                        <span style="position:absolute; top:8px; right:8px; background:red; color:white;
+                                     padding:4px 8px; border-radius:4px; font-weight:bold; font-size:0.8rem;">
+                            Unavailable
+                        </span>
                     {% endif %}
-                    <span><strong>{{ post.user.userprofile.display_name }}</strong> • {{ post.created_at|date:"M d, Y H:i" }}</span>
-                </p>
-
-                <img src="{{ post.image_url }}" alt="Post image"
-                     style="width:100%; border-radius:10px; margin-top:0.5rem;">
-                {% if post.caption %}
-                    <p style="margin-top:0.5rem;">{{ post.caption }}</p>
-                {% endif %}
-
-                {% if post.clothing_size %}
-                    <p><strong>Size:</strong> {{ post.clothing_size }}</p>
-                {% endif %}
-
-                {% if post.gender %}
-                    <p><strong>Gender:</strong> {{ post.gender }}</p>
-                {% endif %}
-
-                {% if post.condition %}
-                    <p><strong>Condition:</strong> {{ post.condition }}</p>
-                {% endif %}
-
-                {% if post.price %}
-                    <p><strong>Price:</strong> ${{ post.price }}</p>
-                {% endif %}
-
-                {% if post.pickup_address %}
-                    <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
-                {% endif %}
-
-                <!-- Save button -->
-                <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline;">
-                    {% csrf_token %}
-                    <button type="submit"
-                        style="
-                            {% if user in post.saved_by.all %}
-                                background:#28a745; 
-                            {% else %}
-                                background:#007bff;
-                            {% endif %}
-                            border:none;
-                            color:white;
-                            cursor:pointer;
-                            padding:6px 12px;
-                            border-radius:5px;
-                        "
-                    >
-                        {% if user in post.saved_by.all %}
-                            ★ Saved
-                        {% else %}
-                            ☆ Save for later
-                        {% endif %}
-                    </button>
-                </form>
-                
-                <!-- Borrow Item-->
-                <form action="{% url 'borrow_item' post.id %}" method="GET" style="display:inline;">
-                    <button type="submit"
-                        style="background:#f93822;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;">
-                        Borrow Item
-                    </button>
-                </form>
-
-                <p>{{ post.num_saves }} students have saved this item</p>
-
-                <!-- Report Post (only show if not the user's own post) -->
-                {% if post.user != user %}
-                <div style="text-align:center;">
-                    <a href="{% url 'report_post' post.id %}"
-                       style="font-size:0.75rem; color:#dc3545; text-decoration:underline;">
-                        Report
-                    </a>
                 </div>
-                {% endif %}
+
+                <!-- Details on the right -->
+                <div style="text-align:left;">
+                    {% if post.caption %}
+                        <h3 style="font-size:1.5rem; margin:0 0 0.4rem 0;">{{ post.caption }}</h3>
+                    {% endif %}
+
+                    {% if post.clothing_size %}
+                        <p><strong>Size:</strong> {{ post.clothing_size }}</p>
+                    {% endif %}
+
+                    {% if post.gender %}
+                        <p><strong>Gender:</strong> {{ post.gender }}</p>
+                    {% endif %}
+
+                    {% if post.condition %}
+                        <p><strong>Condition:</strong> {{ post.condition }}</p>
+                    {% endif %}
+
+                    {% if post.price %}
+                        <p><strong>Price:</strong> ${{ post.price }}</p>
+                    {% endif %}
+
+                    {% if post.pickup_address %}
+                        <p><strong>Pickup location:</strong> {{ post.pickup_address }}</p>
+                    {% endif %}
+
+                    <p style="font-style:italic; margin-top:0.35rem;">
+                        {{ post.num_saves }} students have saved this item
+                    </p>
+
+                    <!-- Buttons + Report row -->
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-top:0.4rem;">
+                        <div>
+                            <!-- Save button -->
+                            <form action="{% url 'toggle_save_post' post.id %}" method="POST" style="display:inline-block; margin-right:4px;">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    style="
+                                        {% if user in post.saved_by.all %}
+                                            background:#28a745;
+                                        {% else %}
+                                            background:#007bff;
+                                        {% endif %}
+                                        border:none;
+                                        color:white;
+                                        cursor:pointer;
+                                        padding:6px 12px;
+                                        border-radius:5px;
+                                    "
+                                >
+                                    {% if user in post.saved_by.all %}
+                                        ★ Saved
+                                    {% else %}
+                                        ☆ Save for later
+                                    {% endif %}
+                                </button>
+                            </form>
+
+                            <!-- Borrow Item-->
+                            <form action="{% url 'borrow_item' post.id %}" method="GET" style="display:inline-block;">
+                                <button type="submit"
+                                    style="
+                                    background:#28a745;
+                                    color:white;
+                                    border:none;
+                                    padding:6px 12px;
+                                    border-radius:5px;
+                                    cursor:pointer;">
+                                    Borrow Item
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Report Post (only show if not the user's own post) -->
+                        {% if post.user != user %}
+                            <form action="{% url 'report_post' post.id %}" method="GET" style="display:inline-block; margin-left:10px;">
+                                <button type="submit"
+                                    style="
+                                    background:#dc3545;
+                                    color:white;
+                                    border:none;
+                                    padding:6px 12px;
+                                    border-radius:5px;
+                                    cursor:pointer;">
+                                    Report
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
-        {% endfor %}
-    </div>
+        </div>
+    {% endfor %}
 {% else %}
     <p style="text-align:center; color:#555;">No posts yet.</p>
 {% endif %}
