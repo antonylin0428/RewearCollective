@@ -132,7 +132,7 @@
     <a href="{% url 'feed' %}" class="{% if request.resolver_match.url_name == 'feed' %}active{% endif %}">Feed</a>
     <a href="{% url 'my_posts' %}" class="{% if request.resolver_match.url_name == 'my_posts' %}active{% endif %}">My Posts</a>
     <a href="{% url 'saved_posts' %}" class="{% if request.resolver_match.url_name == 'saved_posts' %}active{% endif %}">Saved Posts</a>
-    <a href="{% url 'search_posts' %}" class="{% if request.resolver_match.url_name == 'search_posts' %}active{% endif %}">Search</a>
+    {% comment %} <a href="{% url 'search_posts' %}" class="{% if request.resolver_match.url_name == 'search_posts' %}active{% endif %}">Search</a> {% endcomment %}
     <a href="{% url 'messages_conversations' %}" class="{% if request.resolver_match.url_name == 'messages_conversations' or request.resolver_match.url_name == 'messages_thread' %}active{% endif %}">Messages</a>
     <a href="{% url 'user_list' %}" class="{% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">Browse Users</a>
     <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">My Profile</a>

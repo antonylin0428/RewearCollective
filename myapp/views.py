@@ -349,8 +349,62 @@ def upload_profile_img(request):
 
 @login_required
 def feed(request):
-    posts = Post.objects.filter(is_available=True).order_by("-created_at")
-    return render(request, 'feed.html', {'posts': posts})
+    #read query parameters from the URL
+    search_query   = request.GET.get('q', '').strip()
+    size_filter    = request.GET.get('size', '')
+    gender_filter  = request.GET.get('gender', '')
+    cond_filter    = request.GET.get('condition', '')
+    item_filter    = request.GET.get('item', '')
+    min_price      = request.GET.get('min_price', '')
+    max_price      = request.GET.get('max_price', '')
+    include_unavailable = request.GET.get('include_unavailable', '')  # "on" when checkbox checked
+
+    #start with available posts only by default
+    posts = Post.objects.filter(is_available=True).order_by('-created_at')
+
+    #if user wants to include unavailable items, show all
+    if include_unavailable == 'on':
+        posts = Post.objects.all().order_by('-created_at')
+
+    #free-text search (item, caption, pickup address)
+    if search_query:
+        posts = posts.filter(
+            Q(item__icontains=search_query) |
+            Q(caption__icontains=search_query) |
+            Q(pickup_address__icontains=search_query)
+        )
+
+    #filters
+    if size_filter:
+        posts = posts.filter(clothing_size=size_filter)
+
+    if gender_filter:
+        posts = posts.filter(gender=gender_filter)
+
+    if cond_filter:
+        posts = posts.filter(condition=cond_filter)
+
+    if item_filter:
+        posts = posts.filter(item=item_filter)
+
+    if min_price:
+        posts = posts.filter(price__gte=min_price)
+
+    if max_price:
+        posts = posts.filter(price__lte=max_price)
+
+    context = {
+        'posts': posts,
+        'search_query': search_query,
+        'size_filter': size_filter,
+        'gender_filter': gender_filter,
+        'cond_filter': cond_filter,
+        'item_filter': item_filter,
+        'min_price': min_price,
+        'max_price': max_price,
+        'include_unavailable': include_unavailable,
+    }
+    return render(request, 'feed.html', context)
 
 @login_required
 def my_posts(request):
@@ -652,64 +706,64 @@ def deny_borrow(request, req_id):
     messages.info(request, "Request denied.")
     return redirect("messages_thread", user_id=br.requester.id)
 
-@login_required
-def search_posts(request):
-    #read query parameters from the URL
-    search_query   = request.GET.get('q', '').strip()
-    size_filter    = request.GET.get('size', '')
-    gender_filter  = request.GET.get('gender', '')
-    cond_filter    = request.GET.get('condition', '')
-    item_filter    = request.GET.get('item', '')
-    min_price      = request.GET.get('min_price', '')
-    max_price      = request.GET.get('max_price', '')
-    include_unavailable = request.GET.get('include_unavailable', '')  # "on" when checkbox checked
+# @login_required
+# def search_posts(request):
+#     #read query parameters from the URL
+#     search_query   = request.GET.get('q', '').strip()
+#     size_filter    = request.GET.get('size', '')
+#     gender_filter  = request.GET.get('gender', '')
+#     cond_filter    = request.GET.get('condition', '')
+#     item_filter    = request.GET.get('item', '')
+#     min_price      = request.GET.get('min_price', '')
+#     max_price      = request.GET.get('max_price', '')
+#     include_unavailable = request.GET.get('include_unavailable', '')  # "on" when checkbox checked
 
-    #start with available posts only by default
-    posts = Post.objects.filter(is_available=True).order_by('-created_at')
+#     #start with available posts only by default
+#     posts = Post.objects.filter(is_available=True).order_by('-created_at')
 
-    #if user wants to include unavailable items, show all
-    if include_unavailable == 'on':
-        posts = Post.objects.all().order_by('-created_at')
+#     #if user wants to include unavailable items, show all
+#     if include_unavailable == 'on':
+#         posts = Post.objects.all().order_by('-created_at')
 
-    #free-text search (item, caption, pickup address)
-    if search_query:
-        posts = posts.filter(
-            Q(item__icontains=search_query) |
-            Q(caption__icontains=search_query) |
-            Q(pickup_address__icontains=search_query)
-        )
+#     #free-text search (item, caption, pickup address)
+#     if search_query:
+#         posts = posts.filter(
+#             Q(item__icontains=search_query) |
+#             Q(caption__icontains=search_query) |
+#             Q(pickup_address__icontains=search_query)
+#         )
 
-    #filters
-    if size_filter:
-        posts = posts.filter(clothing_size=size_filter)
+#     #filters
+#     if size_filter:
+#         posts = posts.filter(clothing_size=size_filter)
 
-    if gender_filter:
-        posts = posts.filter(gender=gender_filter)
+#     if gender_filter:
+#         posts = posts.filter(gender=gender_filter)
 
-    if cond_filter:
-        posts = posts.filter(condition=cond_filter)
+#     if cond_filter:
+#         posts = posts.filter(condition=cond_filter)
 
-    if item_filter:
-        posts = posts.filter(item=item_filter)
+#     if item_filter:
+#         posts = posts.filter(item=item_filter)
 
-    if min_price:
-        posts = posts.filter(price__gte=min_price)
+#     if min_price:
+#         posts = posts.filter(price__gte=min_price)
 
-    if max_price:
-        posts = posts.filter(price__lte=max_price)
+#     if max_price:
+#         posts = posts.filter(price__lte=max_price)
 
-    context = {
-        'posts': posts,
-        'search_query': search_query,
-        'size_filter': size_filter,
-        'gender_filter': gender_filter,
-        'cond_filter': cond_filter,
-        'item_filter': item_filter,
-        'min_price': min_price,
-        'max_price': max_price,
-        'include_unavailable': include_unavailable,
-    }
-    return render(request, 'search.html', context)
+#     context = {
+#         'posts': posts,
+#         'search_query': search_query,
+#         'size_filter': size_filter,
+#         'gender_filter': gender_filter,
+#         'cond_filter': cond_filter,
+#         'item_filter': item_filter,
+#         'min_price': min_price,
+#         'max_price': max_price,
+#         'include_unavailable': include_unavailable,
+#     }
+#     return render(request, 'search.html', context)
 
 
 @login_required
