@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Suspend User{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 3rem auto; padding: 2rem;">
+    <div style="background: white; border-radius: 8px; padding: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <h2 style="text-align: center; color: #dc3545; margin-bottom: 1.5rem;">Suspend User</h2>
+
+        <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 1rem; margin-bottom: 1.5rem;">
+            <p style="margin: 0;">
+                <strong>Warning:</strong> You are about to suspend
+                <strong>{{ user_to_suspend.username }}</strong>
+                {% if user_to_suspend.userprofile.display_name %}
+                    ({{ user_to_suspend.userprofile.display_name }})
+                {% endif %}.
+            </p>
+            <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem;">
+                This user will not be able to access the site until unsuspended.
+            </p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div style="margin-bottom: 1.5rem;">
+                <label for="reason" style="display: block; font-weight: bold; margin-bottom: 0.5rem;">
+                    Suspension Reason: <span style="color: #dc3545;">*</span>
+                </label>
+                <textarea
+                    id="reason"
+                    name="reason"
+                    rows="5"
+                    required
+                    placeholder="Enter the reason for suspending this user. This will be shown to the user."
+                    style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 5px; font-family: inherit; resize: vertical;">
+                </textarea>
+                <small style="color: #666; font-size: 0.85rem;">
+                    The user will see this reason when they try to access the site.
+                </small>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button
+                    type="submit"
+                    style="background: #dc3545; color: white; border: none; padding: 12px 24px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1rem;">
+                    Suspend User
+                </button>
+                <a href="{% url 'admin_user_list' %}"
+                   style="background: #6c757d; color: white; text-decoration: none; padding: 12px 24px; border-radius: 5px; font-weight: bold; font-size: 1rem; display: inline-block;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

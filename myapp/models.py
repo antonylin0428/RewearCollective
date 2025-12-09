@@ -18,6 +18,11 @@ class UserProfile(models.Model):
     bio = models.TextField(blank=True, null=True)
     sustainability_interests = models.TextField(blank=True, null=True)
 
+    # Suspension fields
+    is_suspended = models.BooleanField(default=False)
+    suspended_at = models.DateTimeField(null=True, blank=True)
+    suspension_reason = models.TextField(blank=True)
+
     @property
     def profile_img_url(self):
         if not self.profile_img_key:
