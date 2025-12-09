@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
     "storages",
+    "notifications",
 ]
 
 SITE_ID = 1
@@ -104,3 +105,7 @@ DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
 # GOOGLE OAUTH
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+
+TEMPLATES[0]["OPTIONS"]["context_processors"].append(
+    "myapp.context_processors.notifications_context"
+)

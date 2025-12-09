@@ -9,7 +9,7 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils.html import escape
 
-from .models import UserProfile, Conversation, Message, Post, Document, BorrowRequest, UserReport, PostReport, Review
+from .models import UserProfile, Conversation, Message, Post, Document, BorrowRequest, UserReport, PostReport, Review, Notification
 from .forms import UserProfileForm, BorrowRequestForm, UserReportForm, PostReportForm, ReviewForm
 from allauth.account.forms import AddEmailForm
 import boto3
@@ -863,3 +863,25 @@ def custom_404_handler(request, exception):
     Custom 404 handler that redirects to the feed page.
     """
     return redirect('feed')
+
+@login_required
+def notification_list(request):
+    notifications = Notification.objects.filter(recipient=request.user)
+    return render(request, "notifications/list.html", {"notifications": notifications})
+
+
+@login_required
+def mark_read(request, pk):
+    notif = get_object_or_404(Notification, pk=pk, recipient=request.user)
+    notif.is_read = True
+    notif.save()
+
+    if notif.url:
+        return redirect(notif.url)
+    return redirect("notifications:list")
+
+
+@login_required
+def mark_all_read(request):
+    Notification.objects.filter(recipient=request.user, is_read=False).update(is_read=True)
+    return redirect("notifications:list")

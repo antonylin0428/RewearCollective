@@ -47,4 +47,9 @@ urlpatterns = [
     #review post
     path('review-post/<int:post_id>/', views.review_post, name='review_post'),
 
+    #notifications
+    path("notifications/", views.notification_list, name="notifications_list"),
+    path("notifications/<int:pk>/read/", views.mark_read, name="notifications_mark_read"),
+    path("notifications/read-all/", views.mark_all_read, name="notifications_mark_all"),
+
 ]

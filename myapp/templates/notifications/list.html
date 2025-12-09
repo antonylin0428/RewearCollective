@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Notifications</h2>
+
+<a href="{% url 'notifications_mark_all' %}" class="btn btn-secondary btn-sm mb-3">
+  Mark all as read
+</a>
+
+<ul class="list-group">
+  {% for n in notifications %}
+    <li class="list-group-item {% if not n.is_read %}fw-bold{% endif %}">
+      <a href="{% url 'notifications_mark_read' n.pk %}">
+        {% if n.actor %}<strong>{{ n.actor.username }}</strong> {% endif %}
+        {{ n.verb }}
+      </a>
+      <span class="float-end text-muted">{{ n.created_at|date:"M j, H:i" }}</span>
+    </li>
+  {% empty %}
+    <li class="list-group-item text-muted">No notifications.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -121,6 +121,73 @@
       display: inline-block;
       font-family: 'Barlow', sans-serif;
     }
+
+    /* notifications*/
+    .notif-wrapper {
+      margin-left: auto; /* push bell to the right side */
+      position: relative;
+      cursor: pointer;
+      font-size: 1.25rem;
+    }
+
+    .notif-bell {
+      position: relative;
+      padding: 4px 6px;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #f93822;  /* red */
+      color: white;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    .notif-dropdown {
+      position: absolute;
+      right: 0;
+      top: 36px;
+      width: 260px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      display: none;
+      flex-direction: column;
+      padding: 10px;
+      z-index: 2000;
+    }
+
+    .notif-wrapper:hover .notif-dropdown {
+      display: flex;
+    }
+
+    .notif-dropdown a {
+      text-decoration: none;
+      color: #2f3e2f;
+      padding: 6px 0;
+      font-size: 0.9rem;
+      border-bottom: 1px solid #eee;
+    }
+
+    .notif-dropdown a:hover {
+      color: #f93822;
+    }
+
+    .notif-dropdown .view-all {
+      text-align: center;
+      font-weight: 600;
+      border-bottom: none;
+    }
+
+    .no-notifs {
+      color: #777;
+      font-size: 0.9rem;
+    }
   </style>
 
 </head>
@@ -136,6 +203,33 @@
     <a href="{% url 'messages_conversations' %}" class="{% if request.resolver_match.url_name == 'messages_conversations' or request.resolver_match.url_name == 'messages_thread' %}active{% endif %}">Messages</a>
     <a href="{% url 'user_list' %}" class="{% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">Browse Users</a>
     <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">My Profile</a>
+
+    <!-- Notification Bell -->
+    <div class="notif-wrapper">
+      <div class="notif-bell">
+        🔔
+        {% if notifications_unread_count %}
+          <span class="notif-badge">{{ notifications_unread_count }}</span>
+        {% endif %}
+      </div>
+
+      <div class="notif-dropdown">
+        {% if notifications_latest_unread %}
+          {% for n in notifications_latest_unread %}
+            <a href="{% url 'notifications_mark_read' n.pk %}">
+              {% if n.actor %}<strong>{{ n.actor.username }}</strong>{% endif %}
+              {{ n.verb }}
+              <br>
+              <small>{{ n.created_at|date:"M j, H:i" }}</small>
+            </a>
+          {% endfor %}
+          <hr>
+          <a href="{% url 'notifications_list' %}" class="view-all">View all notifications</a>
+        {% else %}
+          <span class="no-notifs">No new notifications</span>
+        {% endif %}
+      </div>
+    </div>
   </nav>
 
   <!-- Content Container -->
