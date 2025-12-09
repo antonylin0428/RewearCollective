@@ -314,6 +314,13 @@
       {% csrf_token %}
       <button type="submit" class="btn-outline">Sign Out</button>
     </form>
+
+    <!-- Delete account -->
+    <div class="logout-form">
+      <form action="{% url 'delete_profile' %}" method="post" onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
+        {% csrf_token %}
+        <button type="submit" class="btn-outline" style="color:#ef4444; border-color:#ef4444;">Delete Account</button>
+      </form> 
   </div>
 </div>
 
