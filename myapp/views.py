@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import logout
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User
@@ -171,7 +172,51 @@ def file_list(request):
     files = Document.objects.filter(user=request.user)
     return render(request, 'file_list.html', {'files': files})
 
+@login_required
+def delete_profile(request):
+    user= request.user
+    
+    if request.method != "POST":
+        return redirect("profile")
+    # Optional: clean up S3 objects before deleting the user
+    # (safe even if there are none)
+    try:
+        s3 = boto3.client(
+            's3',
+            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+            region_name=settings.AWS_S3_REGION_NAME
+        )
+        bucket = settings.AWS_STORAGE_BUCKET_NAME
 
+        # Delete profile image if present
+        profile = getattr(user, "userprofile", None)
+        if profile and profile.profile_img_key:
+            try:
+                s3.delete_object(Bucket=bucket, Key=profile.profile_img_key)
+            except Exception as e:
+                print(f"Could not delete profile image from S3: {e}")
+
+        # Delete post images
+        for post in Post.objects.filter(user=user):
+            if post.image_key:
+                try:
+                    s3.delete_object(Bucket=bucket, Key=post.image_key)
+                except Exception as e:
+                    print(f"Could not delete post image {post.image_key}: {e}")
+    except Exception as e:
+        # If AWS creds aren’t set up locally, don’t block deletion.
+        print(f"S3 cleanup skipped or failed: {e}")
+
+    # Log the user out BEFORE deleting the User object
+    logout(request)
+
+    # This cascades to UserProfile, Posts, Conversations, Messages, etc.
+    user.delete()
+
+    # messages.success(request, "Your account has been deleted. We're sad to see you go.")
+    # Redirect to your login page or landing page
+    return redirect("account_login")  # change to your login/home url name if different
 
 @login_required
 def conversations_list(request):
@@ -476,7 +521,7 @@ def create_post(request, post_id=None):
             if image:
                 post.image_key = key
             post.save()
-            messages.success(request, "Post updated successfully!")
+            # messages.success(request, "Post updated successfully!")
         else:
             Post.objects.create(
                 user=request.user,
@@ -489,7 +534,7 @@ def create_post(request, post_id=None):
                 price=price,
                 pickup_address=pickup_address
             )
-            messages.success(request, "Post created successfully!")
+            # messages.success(request, "Post created successfully!")
 
         return redirect('my_posts')
 
@@ -521,7 +566,7 @@ def delete_post(request, post_id):
 
     # Delete the Post record
     post.delete()
-    messages.success(request, "Post deleted successfully.")
+    # messages.success(request, "Post deleted successfully.")
     return redirect('my_posts')
 
 @login_required
@@ -705,66 +750,6 @@ def deny_borrow(request, req_id):
 
     messages.info(request, "Request denied.")
     return redirect("messages_thread", user_id=br.requester.id)
-
-# @login_required
-# def search_posts(request):
-#     #read query parameters from the URL
-#     search_query   = request.GET.get('q', '').strip()
-#     size_filter    = request.GET.get('size', '')
-#     gender_filter  = request.GET.get('gender', '')
-#     cond_filter    = request.GET.get('condition', '')
-#     item_filter    = request.GET.get('item', '')
-#     min_price      = request.GET.get('min_price', '')
-#     max_price      = request.GET.get('max_price', '')
-#     include_unavailable = request.GET.get('include_unavailable', '')  # "on" when checkbox checked
-
-#     #start with available posts only by default
-#     posts = Post.objects.filter(is_available=True).order_by('-created_at')
-
-#     #if user wants to include unavailable items, show all
-#     if include_unavailable == 'on':
-#         posts = Post.objects.all().order_by('-created_at')
-
-#     #free-text search (item, caption, pickup address)
-#     if search_query:
-#         posts = posts.filter(
-#             Q(item__icontains=search_query) |
-#             Q(caption__icontains=search_query) |
-#             Q(pickup_address__icontains=search_query)
-#         )
-
-#     #filters
-#     if size_filter:
-#         posts = posts.filter(clothing_size=size_filter)
-
-#     if gender_filter:
-#         posts = posts.filter(gender=gender_filter)
-
-#     if cond_filter:
-#         posts = posts.filter(condition=cond_filter)
-
-#     if item_filter:
-#         posts = posts.filter(item=item_filter)
-
-#     if min_price:
-#         posts = posts.filter(price__gte=min_price)
-
-#     if max_price:
-#         posts = posts.filter(price__lte=max_price)
-
-#     context = {
-#         'posts': posts,
-#         'search_query': search_query,
-#         'size_filter': size_filter,
-#         'gender_filter': gender_filter,
-#         'cond_filter': cond_filter,
-#         'item_filter': item_filter,
-#         'min_price': min_price,
-#         'max_price': max_price,
-#         'include_unavailable': include_unavailable,
-#     }
-#     return render(request, 'search.html', context)
-
 
 @login_required
 def report_user(request, user_id):

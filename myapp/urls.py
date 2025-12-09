@@ -4,6 +4,7 @@ from . import views
 urlpatterns = [
     path("", views.feed, name = "feed"),
     path("profile/", views.profile_view, name="profile"),
+    path("profile/delete/", views.delete_profile, name="delete_profile"),
     path("student/", views.student_resources, name="student_resources"),
     path('upload/', views.upload_file, name='upload_file'),
     # Messaging
