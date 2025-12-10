@@ -36,6 +36,22 @@
     .admin-nav-link.active {
         background: #2d3748;
     }
+
+    .expandable-description {
+        position: relative;
+    }
+
+    .expand-toggle {
+        color: #007bff;
+        cursor: pointer;
+        text-decoration: underline;
+        font-size: 0.85rem;
+        margin-left: 4px;
+    }
+
+    .expand-toggle:hover {
+        color: #0056b3;
+    }
 </style>
 
 <div style="max-width: 1400px; margin: 0 auto; padding: 2rem;">
@@ -110,8 +126,15 @@
                             {{ report.get_reason_display }}
                         </span>
                     </td>
-                    <td style="padding: 12px; max-width: 200px;">
-                        <small>{{ report.description|truncatewords:15 }}</small>
+                    <td style="padding: 12px; max-width: 250px;">
+                        <div class="expandable-description">
+                            <small>
+                                <span class="desc-text">{{ report.description|truncatewords:15 }}</span>
+                                {% if report.description|wordcount > 15 %}
+                                    <span class="expand-toggle" onclick="toggleDescription(this, '{{ report.description|escapejs }}')">Show more</span>
+                                {% endif %}
+                            </small>
+                        </div>
                     </td>
                     <td style="padding: 12px;">
                         {% if report.status == 'PENDING' %}
@@ -176,4 +199,22 @@
         </a>
     </div>
 </div>
+
+<script>
+function toggleDescription(element, fullText) {
+    const descText = element.previousElementSibling;
+    const isExpanded = element.textContent === 'Show less';
+
+    if (isExpanded) {
+        // Collapse - show truncated version
+        const truncated = fullText.split(' ').slice(0, 15).join(' ') + '...';
+        descText.textContent = truncated;
+        element.textContent = 'Show more';
+    } else {
+        // Expand - show full text
+        descText.textContent = fullText;
+        element.textContent = 'Show less';
+    }
+}
+</script>
 {% endblock %}
