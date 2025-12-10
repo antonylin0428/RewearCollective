@@ -216,6 +216,16 @@
   <a href="{% url 'user_list' %}" class="{% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">Browse Users</a>
   <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">My Profile</a>
 
+  {% if request.user.is_authenticated %}
+    {% if request.user.userprofile.role == 'admin' %}
+      <a href="{% url 'admin_user_list' %}"
+         class="{% if request.resolver_match.url_name == 'admin_user_list' or request.resolver_match.url_name == 'suspend_user' %}active{% endif %}"
+         style="background: #89cff0; color: white; padding: 8px 16px; border-radius: 6px; font-weight: 600;">
+        Admin Panel
+      </a>
+    {% endif %}
+  {% endif %}
+
   <!-- RIGHT SIDE: Bell + Logo -->
   <div class="nav-right">
 

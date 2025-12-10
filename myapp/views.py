@@ -931,3 +931,106 @@ def mark_read(request, pk):
 def mark_all_read(request):
     Notification.objects.filter(recipient=request.user, is_read=False).update(is_read=True)
     return redirect("notifications:list")
+
+
+# ============= ADMIN USER MANAGEMENT =============
+
+@login_required
+def admin_user_list(request):
+    """
+    Admin view to see all users and their status.
+    Only accessible by admins.
+    """
+    # Check if user is admin
+    if not hasattr(request.user, 'userprofile') or request.user.userprofile.role != 'admin':
+        messages.error(request, "You must be an admin to access this page.")
+        return redirect('feed')
+
+    # Get all users with their profiles
+    users = User.objects.select_related('userprofile').all().order_by('-date_joined')
+
+    # Calculate stats
+    suspended_count = sum(1 for u in users if u.userprofile.is_suspended)
+    active_count = len(users) - suspended_count
+
+    return render(request, 'admin_user_list.html', {
+        'users': users,
+        'suspended_count': suspended_count,
+        'active_count': active_count,
+    })
+
+
+@login_required
+def suspend_user(request, user_id):
+    """
+    Admin view to suspend a user.
+    POST request with suspension reason required.
+    """
+    # Check if user is admin
+    if not hasattr(request.user, 'userprofile') or request.user.userprofile.role != 'admin':
+        messages.error(request, "You must be an admin to suspend users.")
+        return redirect('feed')
+
+    user = get_object_or_404(User, id=user_id)
+
+    # Prevent admins from suspending themselves
+    if user == request.user:
+        messages.error(request, "You cannot suspend yourself.")
+        return redirect('admin_user_list')
+
+    if request.method == 'POST':
+        reason = request.POST.get('suspension_reason', '').strip()
+        if not reason:
+            messages.error(request, "Please provide a reason for suspension.")
+            return render(request, 'suspend_user.html', {'user_to_suspend': user})
+
+        # Suspend the user
+        from django.utils import timezone
+        user.userprofile.is_suspended = True
+        user.userprofile.suspended_at = timezone.now()
+        user.userprofile.suspension_reason = reason
+        user.userprofile.save()
+
+        messages.success(request, f"User {user.username} has been suspended.")
+        return redirect('admin_user_list')
+
+    return render(request, 'suspend_user.html', {'user_to_suspend': user})
+
+
+@login_required
+def unsuspend_user(request, user_id):
+    """
+    Admin view to unsuspend a user.
+    """
+    # Check if user is admin
+    if not hasattr(request.user, 'userprofile') or request.user.userprofile.role != 'admin':
+        messages.error(request, "You must be an admin to unsuspend users.")
+        return redirect('feed')
+
+    user = get_object_or_404(User, id=user_id)
+
+    # Unsuspend the user
+    user.userprofile.is_suspended = False
+    user.userprofile.suspended_at = None
+    user.userprofile.suspension_reason = ''
+    user.userprofile.save()
+
+    messages.success(request, f"User {user.username} has been unsuspended.")
+    return redirect('admin_user_list')
+
+
+def suspended(request):
+    """
+    Page shown to suspended users.
+    Shows the suspension reason and prevents access to the site.
+    """
+    if not request.user.is_authenticated:
+        return redirect('account_login')
+
+    if not hasattr(request.user, 'userprofile') or not request.user.userprofile.is_suspended:
+        return redirect('feed')
+
+    return render(request, 'suspended.html', {
+        'suspension_reason': request.user.userprofile.suspension_reason,
+        'suspended_at': request.user.userprofile.suspended_at,
+    })

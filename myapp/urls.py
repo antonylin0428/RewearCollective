@@ -53,4 +53,10 @@ urlpatterns = [
     path("notifications/<int:pk>/read/", views.mark_read, name="notifications_mark_read"),
     path("notifications/read-all/", views.mark_all_read, name="notifications_mark_all"),
 
+    #admin - user suspension
+    path("manage-users/", views.admin_user_list, name="admin_user_list"),
+    path("manage-users/suspend/<int:user_id>/", views.suspend_user, name="suspend_user"),
+    path("manage-users/unsuspend/<int:user_id>/", views.unsuspend_user, name="unsuspend_user"),
+    path("suspended/", views.suspended, name="suspended"),
+
 ]
