@@ -947,16 +947,26 @@ def admin_user_list(request):
         return redirect('feed')
 
     # Get all users with their profiles
-    users = User.objects.select_related('userprofile').all().order_by('-date_joined')
+    all_users = User.objects.select_related('userprofile').all().order_by('-date_joined')
 
-    # Calculate stats
-    suspended_count = sum(1 for u in users if u.userprofile.is_suspended)
-    active_count = len(users) - suspended_count
+    # Calculate stats (always based on all users)
+    suspended_count = sum(1 for u in all_users if u.userprofile.is_suspended)
+    active_count = len(all_users) - suspended_count
+
+    # Apply filter based on status parameter
+    status_filter = request.GET.get('status', 'all')
+    if status_filter == 'suspended':
+        users = [u for u in all_users if u.userprofile.is_suspended]
+    elif status_filter == 'active':
+        users = [u for u in all_users if not u.userprofile.is_suspended]
+    else:
+        users = all_users
 
     return render(request, 'admin_user_list.html', {
         'users': users,
         'suspended_count': suspended_count,
         'active_count': active_count,
+        'status_filter': status_filter,
     })
 
 

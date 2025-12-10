@@ -41,13 +41,7 @@
         border-radius: 8px;
         padding: 1.5rem;
         box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        transition: transform 0.2s, box-shadow 0.2s;
         border-top: 4px solid #89cff0;
-    }
-
-    .stat-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
 
     .stat-card h3 {
@@ -319,6 +313,47 @@
     .admin-nav-link.active {
         background: #2d3748;
     }
+
+    .filter-container {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .filter-label {
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 0.95rem;
+    }
+
+    .filter-dropdown {
+        padding: 0.6rem 1.25rem;
+        background: white;
+        color: #4a5568;
+        border-radius: 6px;
+        font-weight: 600;
+        border: 2px solid #e2e8f0;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        min-width: 200px;
+    }
+
+    .filter-dropdown:hover {
+        border-color: #89cff0;
+    }
+
+    .filter-dropdown:focus {
+        outline: none;
+        border-color: #89cff0;
+        box-shadow: 0 0 0 3px rgba(137, 207, 240, 0.1);
+    }
 </style>
 
 <div class="admin-container">
@@ -345,11 +380,21 @@
         </a>
     </div>
 
+    <!-- Filter Dropdown -->
+    <div class="filter-container">
+        <label for="status-filter" class="filter-label">Filter Users:</label>
+        <select id="status-filter" class="filter-dropdown" onchange="window.location.href='{% url 'admin_user_list' %}?status=' + this.value">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Users ({{ active_count|add:suspended_count }})</option>
+            <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Users ({{ active_count }})</option>
+            <option value="suspended" {% if status_filter == 'suspended' %}selected{% endif %}>Suspended Users ({{ suspended_count }})</option>
+        </select>
+    </div>
+
 <!-- Stats Cards -->
 <div class="admin-stats">
     <div class="stat-card">
         <h3>Total Users</h3>
-        <div class="stat-value">{{ users|length }}</div>
+        <div class="stat-value">{{ active_count|add:suspended_count }}</div>
     </div>
     <div class="stat-card active-card">
         <h3>Active Users</h3>
