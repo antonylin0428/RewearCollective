@@ -286,6 +286,39 @@
         color: #4a5568;
         font-size: 0.9rem;
     }
+
+    .admin-nav {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .admin-nav-link {
+        padding: 0.75rem 1.5rem;
+        background: #89cff0;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: all 0.2s;
+        box-shadow: 0 2px 4px rgba(137, 207, 240, 0.3);
+    }
+
+    .admin-nav-link:hover {
+        background: #6ab8d8;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(137, 207, 240, 0.4);
+    }
+
+    .admin-nav-link.active {
+        background: #2d3748;
+    }
 </style>
 
 <div class="admin-container">
@@ -297,6 +330,19 @@
             </svg>
             User Management Dashboard
         </h1>
+    </div>
+
+    <!-- Admin Navigation -->
+    <div class="admin-nav">
+        <a href="{% url 'admin_user_list' %}" class="admin-nav-link active">
+            Manage Users
+        </a>
+        <a href="{% url 'admin_post_reports' %}" class="admin-nav-link">
+            Post Reports
+        </a>
+        <a href="{% url 'admin_user_reports' %}" class="admin-nav-link">
+            User Reports
+        </a>
     </div>
 
 <!-- Stats Cards -->

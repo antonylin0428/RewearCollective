@@ -62,6 +62,14 @@ urlpatterns = [
     #admin - delete user
     path('manage-users/delete/<int:user_id>/', views.delete_user, name='delete_user'),
 
+    #admin - report management
+    path("reports/posts/", views.admin_post_reports, name="admin_post_reports"),
+    path("reports/users/", views.admin_user_reports, name="admin_user_reports"),
+    path("reports/posts/<int:report_id>/delete/", views.admin_delete_reported_post, name="admin_delete_reported_post"),
+    path("reports/posts/<int:report_id>/dismiss/", views.admin_dismiss_post_report, name="admin_dismiss_post_report"),
+    path("reports/users/<int:report_id>/suspend/", views.admin_suspend_from_report, name="admin_suspend_from_report"),
+    path("reports/users/<int:report_id>/dismiss/", views.admin_dismiss_user_report, name="admin_dismiss_user_report"),
+
     #tutorial
     path("tutorial/", views.tutorial, name="tutorial"),
 ]
