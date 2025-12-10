@@ -131,6 +131,7 @@
                             <small>
                                 <span class="desc-text">{{ report.description|truncatewords:15 }}</span>
                                 {% if report.description|wordcount > 15 %}
+                                    <br>
                                     <span class="expand-toggle" onclick="toggleDescription(this, '{{ report.description|escapejs }}')">Show more</span>
                                 {% endif %}
                             </small>
