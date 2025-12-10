@@ -203,7 +203,8 @@
 
 <script>
 function toggleDescription(element, fullText) {
-    const descText = element.previousElementSibling;
+    // Find the desc-text span (skip the <br> element)
+    const descText = element.parentElement.querySelector('.desc-text');
     const isExpanded = element.textContent === 'Show less';
 
     if (isExpanded) {
