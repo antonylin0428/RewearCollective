@@ -1045,3 +1045,6 @@ def suspended(request):
         'suspension_reason': request.user.userprofile.suspension_reason,
         'suspended_at': request.user.userprofile.suspended_at,
     })
+    
+def tutorial(request):
+    return render(request, "tutorial.html")

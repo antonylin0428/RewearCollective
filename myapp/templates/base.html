@@ -209,6 +209,7 @@
 
   <!-- Navigation Bar -->
   <nav>
+  <a href="{% url 'tutorial' %}" class="{% if request.resolver_match.url_name == 'tutorial' %}active{% endif %}">Tutorial</a>
   <a href="{% url 'feed' %}" class="{% if request.resolver_match.url_name == 'feed' %}active{% endif %}">Feed</a>
   <a href="{% url 'my_posts' %}" class="{% if request.resolver_match.url_name == 'my_posts' %}active{% endif %}">My Posts</a>
   <a href="{% url 'saved_posts' %}" class="{% if request.resolver_match.url_name == 'saved_posts' %}active{% endif %}">Saved Posts</a>

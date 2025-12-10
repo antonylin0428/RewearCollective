@@ -62,4 +62,6 @@ urlpatterns = [
     #admin - delete user
     path('manage-users/delete/<int:user_id>/', views.delete_user, name='delete_user'),
 
+    #tutorial
+    path("tutorial/", views.tutorial, name="tutorial"),
 ]
