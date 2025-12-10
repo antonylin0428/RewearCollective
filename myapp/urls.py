@@ -58,5 +58,8 @@ urlpatterns = [
     path("manage-users/suspend/<int:user_id>/", views.suspend_user, name="suspend_user"),
     path("manage-users/unsuspend/<int:user_id>/", views.unsuspend_user, name="unsuspend_user"),
     path("suspended/", views.suspended, name="suspended"),
+    
+    #admin - delete user
+    path('manage-users/delete/<int:user_id>/', views.delete_user, name='delete_user'),
 
 ]

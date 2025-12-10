@@ -996,6 +996,17 @@ def suspend_user(request, user_id):
 
     return render(request, 'suspend_user.html', {'user_to_suspend': user})
 
+@login_required
+def delete_user(request, user_id):
+    user = get_object_or_404(User, id=user_id)
+    if user == request.user:
+        messages.error(request, "You cannot delete your own account.")
+        return redirect('admin_user_list')
+
+    user.delete()
+    messages.success(request, "User deleted successfully.")
+    return redirect('admin_user_list')
+
 
 @login_required
 def unsuspend_user(request, user_id):
