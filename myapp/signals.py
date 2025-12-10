@@ -11,6 +11,11 @@ from django.urls import reverse
 
 @receiver(post_save, sender=User)
 def create_profile(sender, instance, created, **kwargs):
+    if instance.is_staff or instance.is_superuser:
+        profile, _ = UserProfile.objects.get_or_create(user=instance)
+        if profile.role != 'admin':
+            profile.role = 'admin'
+            profile.save()
     if created:
         profile = UserProfile.objects.create(user=instance)
         profile.display_name = f"{instance.first_name} {instance.last_name}".strip()
