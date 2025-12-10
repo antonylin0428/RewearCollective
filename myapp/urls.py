@@ -59,4 +59,6 @@ urlpatterns = [
     path("manage-users/unsuspend/<int:user_id>/", views.unsuspend_user, name="unsuspend_user"),
     path("suspended/", views.suspended, name="suspended"),
 
+    #tutorial
+    path("tutorial/", views.tutorial, name="tutorial"),
 ]
