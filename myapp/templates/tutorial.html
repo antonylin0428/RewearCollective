@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% comment %} # Source: Chat GPT
+# Description:  Used beta test for a original prompt to create a tutorial page for the app
+# Prompt: "i need to create a tutorial page for this app, use the beta testing document to create a tutorial on how to use the app: 
+{% endcomment %}
+
+
+{% load static %}
+
+{% block title %}How to Use the App{% endblock %}
+
+{% block content %}
+<div style="max-width:900px;margin:2rem auto;padding:2rem;background:white;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,0.06);line-height:1.6;">
+  <h1 style="text-align:center;margin-bottom:1.5rem;">How to Use the Rewear Collective App</h1>
+  <p>
+    This tutorial will walk you through how to browse items, borrow items,
+    message lenders, post your own items, and manage your profile.
+  </p>
+
+  <hr style="margin:1.5rem 0;">
+  <!-- Browsing the Feed -->
+  <h2 id="feed">1. Browsing the Feed</h2>
+  <p>
+    After logging in, you will land on the <strong>Feed</strong> page.
+    This is where posts for items that you can borrow are listed.
+  </p>
+  <p>Each post shows:</p>
+  <ul style="padding-left: 2rem;">
+    <li>Item title</li>
+    <li>Image</li>
+    <li>Description</li>
+    <li>Size (S / M / L)</li>
+    <li>Gender category (Male, Female, Unisex)</li>
+    <li>Condition of the item</li>
+    <li>Price to borrow</li>
+    <li>Preferred pickup location</li>
+    <li>Reviews</li>
+    <li>And a quick blurb about the item!</li>
+  </ul>
+
+  <hr style="margin:1.5rem 0;">
+
+  <!-- Serarch Feature -->
+  <h2 id="search">2. Searching for an Item</h2>
+  <ol style="padding-left: 2rem;">
+    <li>In the feed, you have access to a search and filter bar.</li>
+    <li>To try this out,type <strong>&ldquo;costume&rdquo;</strong> into the search bar.</li>
+    <li>Press <strong>Enter</strong> on your keyboard.</li>
+    <li>Scroll until you find the listing titled <strong>&ldquo;Full Body Sock Monkey Costume&rdquo;</strong>.</li>
+    <li>You can use this feature to search and filter for any posted item that satisfies your needs.</li>
+  </ol>
+
+  <hr style="margin:1.5rem 0;">
+
+  <!-- 4. Viewing and Borrowing Saved Posts -->
+  <h2 id="saved-posts">3. Viewing and Borrowing Saved Posts</h2>
+  <ol style="padding-left: 2rem;">
+    <li>To save a post, head into the feed and click on the bookmark of any post you may like!</li>
+    <li>You can acess your saved posts by clicking on the <strong>&ldquo;Saved Posts&rdquo;</strong> section.</li>
+    <li>Here you can see a list of all the items you're thinking about borrowing.</li>
+    <li>Click the button labeled <strong>&ldquo;Borrow Item&rdquo;</strong>.</li>
+  </ol>
+  <p>To borrow an item:</p>
+  <ol style="padding-left: 2rem;">
+    <li>Click the button labeled <strong>&ldquo;Borrow Item&rdquo;</strong>.</li>
+    <li>Fill out the borrow request form with:</li>
+        <ul style="padding-left: 2rem;">
+            <li><strong>Need By:</strong> Enter when you need this item by.</li>
+            <li><strong>How Long:</strong> Specify how long you want to borrow the item for.</li>
+            <li><strong>Offer Price:</strong> Enter how much you are willing to pay to borrow it.</li>
+            <li><strong>Message to Lender:</strong> Write a brief message to the lender.</li>
+        </ul>
+  </ol>
+  <p>When you’re done, click <strong>&ldquo;Send Borrow Request&rdquo;</strong>.  
+     You have now placed a borrow request!</p>
+
+  <hr style="margin:1.5rem 0;">
+
+  <!-- Messaging the Lender -->
+  <h2 id="messages">4. Messaging the Lender</h2>
+  <p>
+    After submitting a borrow request, you will be redirected to the <strong>Messages</strong> page.
+    Here, you can:
+  </p>
+  <ul style="padding-left: 2rem;">
+    <li>Chat with the lender</li>
+    <li>Ask questions about the item</li>
+    <li>Coordinate pickup time and location</li>
+    <li>Negotiate price or rental duration</li>
+  </ul>
+  <p>
+    When the lender accepts your request, they will click <strong>Accept</strong>, and you will see
+    confirmation in the conversation. Make sure you finalize the pickup and return details together.
+  </p>
+
+  <hr style="margin:1.5rem 0;">
+
+  <!-- Posting an Item to Lend Out -->
+  <h2 id="create-post">5. Posting an Item to Lend Out</h2>
+  <p>To lend your own clothing item:</p>
+  <ol style="padding-left: 2rem;">
+    <li>Save a picture of a T-shirt from the internet to your computer.</li>
+    <li>In the navigation bar, click <strong>&ldquo;My Posts&rdquo;</strong>.</li>
+    <li>Click the button labeled <strong>&ldquo;Create Post&rdquo;</strong>.</li>
+  </ol>
+
+  <p>Fill out the form:</p>
+  <ul style="padding-left: 2rem;">
+    <li><strong>Title:</strong> Enter the name of the item you're posting.</li>
+    <li><strong>Upload Image:</strong> Upload an image of the item.</li>
+    <li><strong>Size:</strong> Select the size of your item.</li>
+    <li><strong>Gender:</strong> Select which gender would fit best.</li>
+    <li><strong>Condition:</strong> Select what condition your item is in.</li>
+    <li><strong>Price ($):</strong> Enter what price you're willing to sell.</li>
+    <li><strong>Pickup address:</strong> Type the address or the place you would like to meet.</li>
+    <li><strong>Caption:</strong> Write any description you like.</li>
+  </ul>
+
+  <p>Click <strong>&ldquo;Post&rdquo;</strong>. Your listing is now live on the Feed!</p>
+  <ul style="padding-left: 2rem;">
+    <li>You can view your post in the <strong>My Posts</strong> section.</li>
+    <li>It will be labeled as <strong>&ldquo;Available&rdquo;</strong> in green text.</li>
+    <li>If you want to make it unavailable, click the button labeled <strong>&ldquo;Mark as Unavailable&rdquo;</strong>.</li>
+  
+    <li>If you want to delete your post, click the red button labeled <strong>&ldquo;Delete Post&rdquo;</strong>.
+    Be careful, as this action is irreversible!</li>
+    <li>You can also edit your post by clicking the blue button labeled <strong>&ldquo;Edit Post&rdquo;</strong>.
+    This allows you to update any details about your item.</li>
+    <li>When creating or editing a post, to make your post private, click the button labeled <strong>&ldquo;Make Private&rdquo;</strong>.
+    This will hide your post from the public feed, but you can still manage it in your profile.</li>
+  </ul>
+
+  <hr style="margin:1.5rem 0;">
+
+  <!-- Accepting or Denying Borrow Requests -->
+  <h2 id="accept-deny">6. Accepting or Denying Borrow Requests</h2>
+  <ul style="padding-left: 2rem;">
+    <li>When someone sends you a request, you will see a green <strong>&ldquo;Accept&rdquo;</strong> button and a red <strong>&ldquo;Deny&rdquo;</strong> button.</li>
+    <li>Click <strong>&ldquo;Accept&rdquo;</strong> to approve the request or <strong>&ldquo;Deny&rdquo;</strong> to reject it.</li>
+    <li>If you accept, make sure to message the borrower to coordinate pickup details</li>
+    <li>If you deny, consider sending a polite message explaining your decision.</li>
+  </ul>
+    You have successfully lent out an item!
+  </p>
+
+  <hr style="margin:1.5rem 0;">
+
+  <!-- Marking the Item Available Again -->
+  <h2 id="mark-available">7. Marking Your Item as Available Again</h2>
+  <p>
+    After the borrower returns your item, you may want to make it available again:
+  </p>
+  <ol style="padding-left: 2rem;">
+    <li>Click <strong>&ldquo;My Posts&rdquo;</strong> in the navigation bar.</li>
+    <li>Find your item listing. It should be labeled <strong>&ldquo;Unavailable&rdquo;</strong> in red text.</li>
+    <li>Click the blue button that says <strong>&ldquo;Mark as Available&rdquo;</strong>.</li>
+  </ol>
+  <p>Your listing will become publicly available again so that other users can borrow it.</p>
+
+  <hr style="margin:1.5rem 0;">
+
+  <!-- Editing Your Profile -->
+  <h2 id="profile">8. Profile</h2>
+  <ol style="padding-left: 2rem;">
+    <li>In the navigation bar, click <strong>&ldquo;My Profile&rdquo;</strong>.</li>
+    <li>Under the label <strong>&ldquo;Profile Image&rdquo;</strong>, click <strong>&ldquo;Choose File&rdquo;</strong> to select a new profile picture.</li>
+    <li>Click the blue button <strong>&ldquo;Upload Profile Picture&rdquo;</strong> to save the change.</li>
+    <li>Update any other profile details as needed.</li>
+  </ol>
+    <p>Your profile is now updated!</p>
+  <ul style="padding-left: 2rem;">
+    <li>To sign out, click the white button labeled <strong>&ldquo;Sign Out&rdquo;</strong> at the bottom right.</li>
+    <li>To delete your account, click the red button labeled <strong>&ldquo;Delete Account&rdquo;</strong>. Be careful, as this action is irreversible!</li>
+  </ul>
+
+  <hr style="margin:1.5rem 0;">
+
+  <!-- Accessibility Feedback -->
+  <h2 id="accessibility">9. Accessibility &amp; Overall Experience</h2>
+  <p>
+    After using the app, consider how easy it was to navigate and understand each step.
+    Your feedback helps improve the overall accessibility and user experience of this application.
+  </p>
+
+  <p style="margin-top:1rem;"><em>Thank you for using the Rewear Collective app!</em></p>
+</div>
+{% endblock %}

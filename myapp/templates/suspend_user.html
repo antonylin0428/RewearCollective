@@ -3,55 +3,265 @@
 {% block title %}Suspend User{% endblock %}
 
 {% block content %}
-<div style="max-width: 600px; margin: 3rem auto; padding: 2rem;">
-    <div style="background: white; border-radius: 8px; padding: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-        <h2 style="text-align: center; color: #dc3545; margin-bottom: 1.5rem;">Suspend User</h2>
+<style>
+    .suspend-container {
+        max-width: 700px;
+        margin: 3rem auto;
+        padding: 2rem;
+        min-height: 100vh;
+    }
 
-        <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 1rem; margin-bottom: 1.5rem;">
-            <p style="margin: 0;">
-                <strong>Warning:</strong> You are about to suspend
-                <strong>{{ user_to_suspend.username }}</strong>
-                {% if user_to_suspend.userprofile.display_name %}
-                    ({{ user_to_suspend.userprofile.display_name }})
-                {% endif %}.
-            </p>
-            <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem;">
-                This user will not be able to access the site until unsuspended.
+    .suspend-card {
+        background: white;
+        border-radius: 8px;
+        padding: 2.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border-top: 4px solid #dc3545;
+    }
+
+    .suspend-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .suspend-header h1 {
+        margin: 0 0 0.5rem 0;
+        color: #2d3748;
+        font-size: 1.75rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .suspend-header .warning-icon {
+        color: #dc3545;
+    }
+
+    .user-info-box {
+        background: #f7fafc;
+        border-left: 4px solid #89cff0;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border-radius: 4px;
+    }
+
+    .user-info-box h2 {
+        margin: 0 0 0.75rem 0;
+        color: #2d3748;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .user-detail {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0.5rem 0;
+        color: #4a5568;
+        font-size: 0.95rem;
+    }
+
+    .user-avatar-large {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #89cff0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #2d3748;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 5px;
+        font-size: 0.95rem;
+        font-family: inherit;
+        resize: vertical;
+        min-height: 120px;
+        transition: border-color 0.2s;
+    }
+
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #89cff0;
+    }
+
+    .warning-box {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        border-radius: 4px;
+    }
+
+    .warning-box p {
+        margin: 0;
+        color: #856404;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .warning-box strong {
+        color: #856404;
+        font-weight: 700;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 0.75rem 2rem;
+        border-radius: 5px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+        box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+    }
+
+    .btn-danger:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(220, 53, 69, 0.4);
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+        box-shadow: 0 2px 4px rgba(108, 117, 125, 0.3);
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(108, 117, 125, 0.4);
+    }
+
+    .required {
+        color: #dc3545;
+        margin-left: 2px;
+    }
+
+    .char-count {
+        text-align: right;
+        color: #718096;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+    }
+</style>
+
+<div class="suspend-container">
+    <div class="suspend-card">
+        <div class="suspend-header">
+            <h1>
+                <svg class="warning-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Suspend User Account
+            </h1>
+        </div>
+
+        <div class="user-info-box">
+            <div style="display: flex; align-items: center; gap: 1.5rem;">
+                <div class="user-avatar-large">
+                    {{ user_to_suspend.username|first|upper }}
+                </div>
+                <div>
+                    <h2>{{ user_to_suspend.username }}</h2>
+                    <div class="user-detail">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        {{ user_to_suspend.email }}
+                    </div>
+                    <div class="user-detail">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Joined {{ user_to_suspend.date_joined|date:"M d, Y" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <p>
+                <strong>⚠️ Warning:</strong> Suspending this user will immediately revoke their access to the platform.
+                They will be logged out and unable to log back in until unsuspended. This action is reversible from the admin dashboard.
             </p>
         </div>
 
         <form method="POST">
             {% csrf_token %}
-
-            <div style="margin-bottom: 1.5rem;">
-                <label for="reason" style="display: block; font-weight: bold; margin-bottom: 0.5rem;">
-                    Suspension Reason: <span style="color: #dc3545;">*</span>
+            <div class="form-group">
+                <label for="suspension_reason">
+                    Suspension Reason <span class="required">*</span>
                 </label>
                 <textarea
-                    id="reason"
-                    name="reason"
-                    rows="5"
+                    name="suspension_reason"
+                    id="suspension_reason"
+                    placeholder="Explain the reason for suspending this user (e.g., violation of terms of service, inappropriate behavior, etc.)"
                     required
-                    placeholder="Enter the reason for suspending this user. This will be shown to the user."
-                    style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 5px; font-family: inherit; resize: vertical;">
-                </textarea>
-                <small style="color: #666; font-size: 0.85rem;">
-                    The user will see this reason when they try to access the site.
-                </small>
+                    maxlength="1000"
+                    oninput="updateCharCount()"
+                ></textarea>
+                <div class="char-count">
+                    <span id="charCount">0</span> / 1000 characters
+                </div>
             </div>
 
-            <div style="display: flex; gap: 1rem; justify-content: center;">
-                <button
-                    type="submit"
-                    style="background: #dc3545; color: white; border: none; padding: 12px 24px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1rem;">
-                    Suspend User
-                </button>
-                <a href="{% url 'admin_user_list' %}"
-                   style="background: #6c757d; color: white; text-decoration: none; padding: 12px 24px; border-radius: 5px; font-weight: bold; font-size: 1rem; display: inline-block;">
+            <div class="button-group">
+                <a href="{% url 'admin_user_list' %}" class="btn btn-secondary">
                     Cancel
                 </a>
+                <button type="submit" class="btn btn-danger">
+                    Suspend User
+                </button>
             </div>
         </form>
     </div>
 </div>
+
+<script>
+function updateCharCount() {
+    const textarea = document.getElementById('suspension_reason');
+    const charCount = document.getElementById('charCount');
+    charCount.textContent = textarea.value.length;
+}
+</script>
 {% endblock %}

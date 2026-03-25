@@ -53,12 +53,23 @@ urlpatterns = [
     path("notifications/<int:pk>/read/", views.mark_read, name="notifications_mark_read"),
     path("notifications/read-all/", views.mark_all_read, name="notifications_mark_all"),
 
-    #admin user management
-    path("admin/users/", views.admin_user_list, name="admin_user_list"),
-    path("admin/users/<int:user_id>/suspend/", views.suspend_user, name="suspend_user"),
-    path("admin/users/<int:user_id>/unsuspend/", views.unsuspend_user, name="unsuspend_user"),
-
-    #suspension
+    #admin - user suspension
+    path("manage-users/", views.admin_user_list, name="admin_user_list"),
+    path("manage-users/suspend/<int:user_id>/", views.suspend_user, name="suspend_user"),
+    path("manage-users/unsuspend/<int:user_id>/", views.unsuspend_user, name="unsuspend_user"),
     path("suspended/", views.suspended, name="suspended"),
+    
+    #admin - delete user
+    path('manage-users/delete/<int:user_id>/', views.delete_user, name='delete_user'),
 
+    #admin - report management
+    path("reports/posts/", views.admin_post_reports, name="admin_post_reports"),
+    path("reports/users/", views.admin_user_reports, name="admin_user_reports"),
+    path("reports/posts/<int:report_id>/delete/", views.admin_delete_reported_post, name="admin_delete_reported_post"),
+    path("reports/posts/<int:report_id>/dismiss/", views.admin_dismiss_post_report, name="admin_dismiss_post_report"),
+    path("reports/users/<int:report_id>/suspend/", views.admin_suspend_from_report, name="admin_suspend_from_report"),
+    path("reports/users/<int:report_id>/dismiss/", views.admin_dismiss_user_report, name="admin_dismiss_user_report"),
+
+    #tutorial
+    path("tutorial/", views.tutorial, name="tutorial"),
 ]

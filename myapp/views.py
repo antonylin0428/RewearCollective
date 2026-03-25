@@ -947,9 +947,27 @@ def admin_user_list(request):
         return redirect('feed')
 
     # Get all users with their profiles
-    users = User.objects.select_related('userprofile').all().order_by('-date_joined')
+    all_users = User.objects.select_related('userprofile').all().order_by('-date_joined')
 
-    return render(request, 'admin_user_list.html', {'users': users})
+    # Calculate stats (always based on all users)
+    suspended_count = sum(1 for u in all_users if u.userprofile.is_suspended)
+    active_count = len(all_users) - suspended_count
+
+    # Apply filter based on status parameter
+    status_filter = request.GET.get('status', 'all')
+    if status_filter == 'suspended':
+        users = [u for u in all_users if u.userprofile.is_suspended]
+    elif status_filter == 'active':
+        users = [u for u in all_users if not u.userprofile.is_suspended]
+    else:
+        users = all_users
+
+    return render(request, 'admin_user_list.html', {
+        'users': users,
+        'suspended_count': suspended_count,
+        'active_count': active_count,
+        'status_filter': status_filter,
+    })
 
 
 @login_required
@@ -971,10 +989,10 @@ def suspend_user(request, user_id):
         return redirect('admin_user_list')
 
     if request.method == 'POST':
-        reason = request.POST.get('reason', '').strip()
+        reason = request.POST.get('suspension_reason', '').strip()
         if not reason:
             messages.error(request, "Please provide a reason for suspension.")
-            return redirect('admin_user_list')
+            return render(request, 'suspend_user.html', {'user_to_suspend': user})
 
         # Suspend the user
         from django.utils import timezone
@@ -987,6 +1005,18 @@ def suspend_user(request, user_id):
         return redirect('admin_user_list')
 
     return render(request, 'suspend_user.html', {'user_to_suspend': user})
+
+@login_required
+def delete_user(request, user_id):
+    user = get_object_or_404(User, id=user_id)
+    if user == request.user:
+        messages.error(request, "You cannot delete your own account.")
+        return redirect('admin_user_list')
+
+    user.delete()
+    messages.success(request, "User deleted successfully.")
+    return redirect('admin_user_list')
+
 
 
 @login_required
@@ -1026,3 +1056,182 @@ def suspended(request):
         'suspension_reason': request.user.userprofile.suspension_reason,
         'suspended_at': request.user.userprofile.suspended_at,
     })
+
+
+# ============= ADMIN REPORT MANAGEMENT =============
+
+@login_required
+def admin_post_reports(request):
+    """
+    Admin view to see all post reports.
+    Only accessible by admins.
+    """
+    # Check if user is admin
+    if not hasattr(request.user, 'userprofile') or request.user.userprofile.role != 'admin':
+        messages.error(request, "Access denied. Only users with admin role can view reports.")
+        return redirect('feed')
+
+    # Get all post reports
+    reports = PostReport.objects.select_related('reporter', 'reported_post__user', 'reviewed_by').all()
+
+    # Calculate stats
+    pending_count = reports.filter(status='PENDING').count()
+    resolved_count = reports.filter(status='RESOLVED').count()
+    dismissed_count = reports.filter(status='DISMISSED').count()
+
+    return render(request, 'admin_post_reports.html', {
+        'reports': reports,
+        'pending_count': pending_count,
+        'resolved_count': resolved_count,
+        'dismissed_count': dismissed_count,
+    })
+
+
+@login_required
+def admin_user_reports(request):
+    """
+    Admin view to see all user reports.
+    Only accessible by admins.
+    """
+    # Check if user is admin
+    if not hasattr(request.user, 'userprofile') or request.user.userprofile.role != 'admin':
+        messages.error(request, "Access denied. Only users with admin role can view reports.")
+        return redirect('feed')
+
+    # Get all user reports
+    reports = UserReport.objects.select_related('reporter', 'reported_user', 'reviewed_by').all()
+
+    # Calculate stats
+    pending_count = reports.filter(status='PENDING').count()
+    resolved_count = reports.filter(status='RESOLVED').count()
+    dismissed_count = reports.filter(status='DISMISSED').count()
+
+    return render(request, 'admin_user_reports.html', {
+        'reports': reports,
+        'pending_count': pending_count,
+        'resolved_count': resolved_count,
+        'dismissed_count': dismissed_count,
+    })
+
+
+@login_required
+@require_POST
+def admin_delete_reported_post(request, report_id):
+    """
+    Admin action to delete a post from a report and mark report as resolved.
+    """
+    # Check if user is admin
+    if not hasattr(request.user, 'userprofile') or request.user.userprofile.role != 'admin':
+        messages.error(request, "Access denied. Only users with admin role can perform this action.")
+        return redirect('feed')
+
+    report = get_object_or_404(PostReport, id=report_id)
+    post = report.reported_post
+
+    # Delete the post (similar to delete_post view)
+    s3 = boto3.client(
+        's3',
+        aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+        aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+        region_name=settings.AWS_S3_REGION_NAME
+    )
+
+    if post.image_key:
+        try:
+            s3.delete_object(Bucket=settings.AWS_STORAGE_BUCKET_NAME, Key=post.image_key)
+        except Exception as e:
+            print(f"Failed to delete from S3: {e}")
+
+    post_caption = post.caption[:50] if post.caption else "Untitled"
+    post.delete()
+
+    # Mark report as resolved
+    from django.utils import timezone
+    report.status = 'RESOLVED'
+    report.reviewed_by = request.user
+    report.reviewed_at = timezone.now()
+    report.save()
+
+    messages.success(request, f"Post '{post_caption}' has been deleted and report marked as resolved.")
+    return redirect('admin_post_reports')
+
+
+@login_required
+@require_POST
+def admin_suspend_from_report(request, report_id):
+    """
+    Admin action to suspend a user from a report and mark report as resolved.
+    """
+    # Check if user is admin
+    if not hasattr(request.user, 'userprofile') or request.user.userprofile.role != 'admin':
+        messages.error(request, "Access denied. Only users with admin role can perform this action.")
+        return redirect('feed')
+
+    report = get_object_or_404(UserReport, id=report_id)
+    user = report.reported_user
+
+    # Suspend the user
+    from django.utils import timezone
+    user.userprofile.is_suspended = True
+    user.userprofile.suspended_at = timezone.now()
+    user.userprofile.suspension_reason = f"Suspended due to report: {report.reason} - {report.description}"
+    user.userprofile.save()
+
+    # Mark report as resolved
+    report.status = 'RESOLVED'
+    report.reviewed_by = request.user
+    report.reviewed_at = timezone.now()
+    report.save()
+
+    messages.success(request, f"User {user.username} has been suspended and report marked as resolved.")
+    return redirect('admin_user_reports')
+
+
+@login_required
+@require_POST
+def admin_dismiss_post_report(request, report_id):
+    """
+    Admin action to dismiss a post report without taking action.
+    """
+    # Check if user is admin
+    if not hasattr(request.user, 'userprofile') or request.user.userprofile.role != 'admin':
+        messages.error(request, "Access denied. Only users with admin role can perform this action.")
+        return redirect('feed')
+
+    report = get_object_or_404(PostReport, id=report_id)
+
+    from django.utils import timezone
+    report.status = 'DISMISSED'
+    report.reviewed_by = request.user
+    report.reviewed_at = timezone.now()
+    report.save()
+
+    messages.info(request, "Report has been dismissed.")
+    return redirect('admin_post_reports')
+
+
+@login_required
+@require_POST
+def admin_dismiss_user_report(request, report_id):
+    """
+    Admin action to dismiss a user report without taking action.
+    """
+    # Check if user is admin
+    if not hasattr(request.user, 'userprofile') or request.user.userprofile.role != 'admin':
+        messages.error(request, "Access denied. Only users with admin role can perform this action.")
+        return redirect('feed')
+
+    report = get_object_or_404(UserReport, id=report_id)
+
+    from django.utils import timezone
+    report.status = 'DISMISSED'
+    report.reviewed_by = request.user
+    report.reviewed_at = timezone.now()
+    report.save()
+
+    messages.info(request, "Report has been dismissed.")
+    return redirect('admin_user_reports')
+
+
+def tutorial(request):
+    return render(request, "tutorial.html")

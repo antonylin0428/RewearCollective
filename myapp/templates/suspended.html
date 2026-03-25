@@ -3,47 +3,209 @@
 {% block title %}Account Suspended{% endblock %}
 
 {% block content %}
-<div style="max-width: 700px; margin: 5rem auto; padding: 2rem;">
-    <div style="background: white; border-radius: 8px; padding: 3rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); text-align: center;">
-        <div style="margin-bottom: 2rem;">
-            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin: 0 auto;">
-                <circle cx="12" cy="12" r="10" stroke="#dc3545" stroke-width="2"/>
-                <path d="M15 9L9 15M9 9L15 15" stroke="#dc3545" stroke-width="2" stroke-linecap="round"/>
+<style>
+    .suspended-container {
+        max-width: 700px;
+        margin: 3rem auto;
+        padding: 2rem;
+        min-height: 100vh;
+        text-align: center;
+    }
+
+    .suspended-card {
+        background: white;
+        border-radius: 8px;
+        padding: 3rem 2.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border-top: 4px solid #dc3545;
+    }
+
+    .suspended-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1.5rem;
+        background: #fff5f5;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #dc3545;
+    }
+
+    .suspended-header h1 {
+        margin: 0 0 0.5rem 0;
+        color: #2d3748;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .suspended-header p {
+        margin: 0 0 2rem 0;
+        color: #718096;
+        font-size: 1.05rem;
+    }
+
+    .suspension-details {
+        background: #fff3cd;
+        border-left: 4px solid #dc3545;
+        padding: 1.5rem;
+        margin: 2rem 0;
+        border-radius: 4px;
+        text-align: left;
+    }
+
+    .suspension-details h2 {
+        margin: 0 0 1rem 0;
+        color: #dc3545;
+        font-size: 1.1rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .suspension-details .reason-text {
+        color: #856404;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        padding: 1rem;
+        background: white;
+        border-radius: 4px;
+        margin-top: 0.5rem;
+    }
+
+    .suspension-info {
+        background: #f7fafc;
+        padding: 1.5rem;
+        border-radius: 4px;
+        margin: 2rem 0;
+        text-align: left;
+    }
+
+    .suspension-info p {
+        margin: 0.75rem 0;
+        color: #4a5568;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .suspension-info strong {
+        color: #2d3748;
+        font-weight: 600;
+    }
+
+    .info-icon {
+        color: #89cff0;
+        flex-shrink: 0;
+    }
+
+    .contact-box {
+        background: #e6f7ff;
+        border: 1px solid #89cff0;
+        padding: 1.5rem;
+        border-radius: 4px;
+        margin: 2rem 0;
+    }
+
+    .contact-box p {
+        margin: 0;
+        color: #2d3748;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .logout-btn {
+        display: inline-block;
+        margin-top: 2rem;
+        padding: 0.75rem 2rem;
+        background: #89cff0;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: 600;
+        box-shadow: 0 2px 4px rgba(137, 207, 240, 0.3);
+        transition: all 0.2s;
+        border: none;
+        cursor: pointer;
+        font-size: 0.95rem;
+    }
+
+    .logout-btn:hover {
+        background: #6ab8d8;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(137, 207, 240, 0.4);
+    }
+
+    .divider {
+        height: 1px;
+        background: #e2e8f0;
+        margin: 2rem 0;
+    }
+
+    .date-badge {
+        display: inline-block;
+        background: #fff5f5;
+        color: #dc3545;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+    }
+</style>
+
+<div class="suspended-container">
+    <div class="suspended-card">
+        <div class="suspended-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
             </svg>
         </div>
 
-        <h1 style="color: #dc3545; margin-bottom: 1rem; font-size: 2rem;">Account Suspended</h1>
-
-        <p style="color: #666; font-size: 1.1rem; margin-bottom: 2rem;">
-            Your account has been suspended and you cannot access the site at this time.
-        </p>
-
-        <div style="background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 6px; padding: 1.5rem; margin-bottom: 2rem; text-align: left;">
-            <h3 style="margin-top: 0; color: #721c24; font-size: 1.1rem;">Reason for Suspension:</h3>
-            <p style="color: #721c24; margin: 0; white-space: pre-wrap;">{{ suspension_reason|default:"No reason provided" }}</p>
+        <div class="suspended-header">
+            <h1>Account Suspended</h1>
+            <p>Your account has been temporarily suspended by an administrator.</p>
         </div>
 
-        {% if suspended_at %}
-        <p style="color: #999; font-size: 0.9rem; margin-bottom: 2rem;">
-            Suspended on: <strong>{{ suspended_at|date:"F d, Y \a\t g:i A" }}</strong>
-        </p>
+        {% if request.user.is_authenticated and request.user.userprofile.is_suspended %}
+            <div class="suspension-details">
+                <h2>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Suspension Reason
+                </h2>
+                <div class="reason-text">
+                    {{ request.user.userprofile.suspension_reason|default:"No reason provided." }}
+                </div>
+            </div>
+
+            {% if request.user.userprofile.suspended_at %}
+            <div class="suspension-info">
+                <p>
+                    <svg class="info-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>
+                        <strong>Suspended on:</strong>
+                        <span class="date-badge">{{ request.user.userprofile.suspended_at|date:"F d, Y \a\t g:i A" }}</span>
+                    </span>
+                </p>
+            </div>
+            {% endif %}
         {% endif %}
 
-        <div style="background: #e7f3ff; border-left: 4px solid #007bff; padding: 1rem; margin-bottom: 2rem; text-align: left;">
-            <h4 style="margin-top: 0; color: #004085;">What can you do?</h4>
-            <ul style="color: #004085; margin: 0; padding-left: 1.5rem;">
-                <li>If you believe this is a mistake, please contact the site administrator.</li>
-                <li>Review the suspension reason above to understand what happened.</li>
-                <li>Once your suspension is lifted, you'll be able to access the site again.</li>
-            </ul>
-        </div>
+        <div class="divider"></div>
 
-        <div style="margin-top: 2rem;">
-            <a href="{% url 'account_logout' %}"
-               style="background: #6c757d; color: white; text-decoration: none; padding: 12px 32px; border-radius: 5px; font-weight: bold; font-size: 1rem; display: inline-block;">
+        <form action="{% url 'account_logout' %}" method="POST" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
                 Logout
-            </a>
-        </div>
+            </button>
+        </form>
     </div>
 </div>
 {% endblock %}
